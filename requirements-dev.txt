@@ -1,0 +1,7 @@
+# Development, experimentation and reporting dependencies.
+-r requirements.txt
+pytest==9.2.0
+matplotlib==3.11.2
+nbformat==5.11.1
+nbconvert==7.18.0
+ipykernel==7.4.0
