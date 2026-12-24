@@ -1,0 +1,16 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ipynb_checkpoints
+.DS_Store
+data/raw/*
+data/processed/*
+artifacts/models/*_sweep
+artifacts/models/*_seed*
+artifacts/cache
+artifacts/logs
+report
+report.pdf
+notebooks
