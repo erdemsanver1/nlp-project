@@ -71,3 +71,68 @@ def toy_claims() -> list[Claim]:
         {"id": 12, "claim": "Exercise causes insomnia.", "evidence": {}, "cited_doc_ids": [4]},
     ]
     return [parse_claim(r) for r in raw]
+
+
+def make_tiny_scorer(num_labels: int, id2label: dict[int, str] | None = None, max_length: int = 48):
+    """Build a randomly initialised 1-layer BERT pair classifier with a local tokenizer.
+
+    Lets forward-pass and pipeline tests run without downloading any weights.
+    """
+    import torch
+    from tokenizers import Tokenizer, pre_tokenizers
+    from tokenizers.models import WordLevel
+    from tokenizers.processors import TemplateProcessing
+    from transformers import BertConfig, BertForSequenceClassification, PreTrainedTokenizerFast
+
+    from models.advanced import PairScorer
+    from src.preprocessing import tokenize
+
+    words = sorted(
+        {t for d in TOY_DOCS for s in (d.title, *d.sentences) for t in tokenize(s, False)}
+    )
+    vocab = {tok: i for i, tok in enumerate(["[PAD]", "[UNK]", "[CLS]", "[SEP]", *words])}
+    backend = Tokenizer(WordLevel(vocab, unk_token="[UNK]"))
+    backend.pre_tokenizer = pre_tokenizers.Whitespace()
+    backend.post_processor = TemplateProcessing(
+        single="[CLS] $A [SEP]",
+        pair="[CLS] $A [SEP] $B:1 [SEP]:1",
+        special_tokens=[("[CLS]", 2), ("[SEP]", 3)],
+    )
+    tokenizer = PreTrainedTokenizerFast(
+        tokenizer_object=backend,
+        pad_token="[PAD]",
+        unk_token="[UNK]",
+        cls_token="[CLS]",
+        sep_token="[SEP]",
+    )
+    id2label = id2label or {i: f"LABEL_{i}" for i in range(num_labels)}
+    config = BertConfig(
+        vocab_size=len(vocab),
+        hidden_size=16,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        intermediate_size=32,
+        max_position_embeddings=max_length,
+        num_labels=num_labels,
+        id2label=id2label,
+        label2id={v: k for k, v in id2label.items()},
+    )
+    torch.manual_seed(0)
+    return PairScorer(
+        BertForSequenceClassification(config), tokenizer, "cpu", max_length, batch_size=2
+    )
+
+
+NLI_LABELS = {0: "contradiction", 1: "entailment", 2: "neutral"}
+
+
+@pytest.fixture()
+def tiny_nli_scorer():
+    """Tiny 3-way scorer with NLI-style label names."""
+    return make_tiny_scorer(3, NLI_LABELS)
+
+
+@pytest.fixture()
+def tiny_binary_scorer():
+    """Tiny single-logit scorer (reranker / rationale selector shape)."""
+    return make_tiny_scorer(1)

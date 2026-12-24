@@ -182,7 +182,9 @@ def validate_against_corpus(claims: Sequence[Claim], corpus: dict[int, Document]
             for rationale in rationales:
                 bad = [i for i in rationale.sentences if not 0 <= i < n_sent]
                 if bad:
-                    problems.append(f"claim {claim.id}: doc {doc_id} sentence ids {bad} out of range")
+                    problems.append(
+                        f"claim {claim.id}: doc {doc_id} sentence ids {bad} out of range"
+                    )
     if problems:
         raise ValueError(f"{len(problems)} schema problems, e.g.: " + "; ".join(problems[:5]))
 
@@ -276,7 +278,9 @@ def build_processed(raw_dir: Path, out_dir: Path, val_fraction: float, seed: int
         "mean_sentences_per_doc": round(
             sum(len(d.sentences) for d in corpus.values()) / len(corpus), 2
         ),
-        "splits": {n: dataset_stats(s, corpus) for n, s in (("fit", fit), ("val", val), ("test", test))},
+        "splits": {
+            n: dataset_stats(s, corpus) for n, s in (("fit", fit), ("val", val), ("test", test))
+        },
     }
     (out_dir / "stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
     return stats
@@ -298,7 +302,9 @@ def load_processed(processed_dir: Path) -> SciFactData:
         doc = Document.model_validate(raw)
         corpus[doc.doc_id] = doc
     splits = {
-        name: [Claim.model_validate(raw) for raw in _read_jsonl(processed_dir / f"claims_{name}.jsonl")]
+        name: [
+            Claim.model_validate(raw) for raw in _read_jsonl(processed_dir / f"claims_{name}.jsonl")
+        ]
         for name in ("fit", "val", "test")
     }
     return SciFactData(corpus=corpus, **splits)
@@ -312,7 +318,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--config", default="configs/config.yaml")
     args = parser.parse_args(argv)
     cfg = load_config(args.config)
-    stats = build_processed(cfg.paths.raw_dir, cfg.paths.processed_dir, cfg.data.val_fraction, cfg.seed)
+    stats = build_processed(
+        cfg.paths.raw_dir, cfg.paths.processed_dir, cfg.data.val_fraction, cfg.seed
+    )
     print(json.dumps(stats, indent=2))
 
 

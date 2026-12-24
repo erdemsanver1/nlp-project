@@ -29,7 +29,12 @@ def test_normalize_text_collapses_whitespace_and_unicode() -> None:
 
 def test_tokenize_keeps_numbers_and_hyphens_and_drops_stopwords() -> None:
     assert tokenize("The IL-6 level was 30% higher in 2 groups") == [
-        "il-6", "level", "30", "higher", "2", "groups",
+        "il-6",
+        "level",
+        "30",
+        "higher",
+        "2",
+        "groups",
     ]
     assert "the" in tokenize("the cell", remove_stopwords=False)
 
@@ -51,7 +56,9 @@ def test_claim_labels_and_rationales(toy_claims: list[Claim]) -> None:
 
 def test_claim_schema_rejects_bad_label() -> None:
     with pytest.raises(ValidationError):
-        parse_claim({"id": 1, "claim": "x", "evidence": {"1": [{"sentences": [0], "label": "MAYBE"}]}})
+        parse_claim(
+            {"id": 1, "claim": "x", "evidence": {"1": [{"sentences": [0], "label": "MAYBE"}]}}
+        )
 
 
 def test_claim_schema_rejects_empty_claim() -> None:
@@ -81,7 +88,9 @@ def _claims_for_split() -> list[Claim]:
         label = ("SUPPORT", "CONTRADICT", None)[i % 3]
         doc = 100 + i // 2  # pairs of claims share a cited abstract
         evidence = {str(doc): [{"sentences": [0], "label": label}]} if label else {}
-        claims.append(parse_claim({"id": i, "claim": f"c{i}", "evidence": evidence, "cited_doc_ids": [doc]}))
+        claims.append(
+            parse_claim({"id": i, "claim": f"c{i}", "evidence": evidence, "cited_doc_ids": [doc]})
+        )
     return claims
 
 
