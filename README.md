@@ -333,6 +333,15 @@ offline as a non-root user with a health check. Fine-tuned weights in `artifacts
 copied into the image when present (run `make train` first); in a fresh clone without them the
 demo uses the zero-shot fallbacks and says so in the sidebar.
 
+Verified on Apple M4 (Docker 29, linux/arm64; the CPU wheels also exist for x86_64): a cold build
+takes about 9 minutes (5 of them installing dependencies) and yields a 3.67 GB image; the health
+check passes, the container runs as an unprivileged user, and it works without network access:
+
+```bash
+docker run --rm --network none nlp-project \
+  python -m src.inference --claim "Autophagy declines in aged organisms."
+```
+
 ## Project Structure
 
 ```

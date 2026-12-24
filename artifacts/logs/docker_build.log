@@ -1,0 +1,163 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.92kB done
+#1 DONE 0.0s
+
+#2 [auth] library/python:pull token for registry-1.docker.io
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 1.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 257B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d
+#5 resolve docker.io/library/python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 6.81kB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/7] WORKDIR /app
+#7 CACHED
+
+#8 [3/7] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/7] RUN pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0  && pip install -r requirements.txt
+#9 CACHED
+
+#10 [5/7] RUN useradd --create-home --uid 1000 appuser && chown appuser:appuser /app
+#10 DONE 0.2s
+
+#11 [6/7] COPY --chown=appuser:appuser . .
+#11 DONE 1.0s
+
+#12 [7/7] RUN python data/scripts/download_scifact.py  && python -m src.preprocessing --config configs/config.yaml  && python data/scripts/download_models.py --config configs/config.yaml  && (test -f artifacts/models/tfidf_verifier.joblib || python train.py --config configs/baseline.yaml)  && python -m src.inference --config configs/config.yaml --build-index
+#12 4.328 Downloaded and verified SciFact into /app/data/raw/scifact
+#12 5.836 {
+#12 5.836   "source": "data/raw/scifact",
+#12 5.836   "subset_fallback": false,
+#12 5.836   "seed": 42,
+#12 5.836   "n_documents": 5183,
+#12 5.836   "mean_sentences_per_doc": 8.87,
+#12 5.836   "splits": {
+#12 5.836     "fit": {
+#12 5.836       "n_claims": 647,
+#12 5.836       "claim_labels": {
+#12 5.836         "NEI": 243,
+#12 5.836         "CONTRADICT": 138,
+#12 5.836         "SUPPORT": 266
+#12 5.836       },
+#12 5.836       "evidence_pairs": {
+#12 5.836         "CONTRADICT": 158,
+#12 5.836         "SUPPORT": 298
+#12 5.836       },
+#12 5.836       "rationale_size": {
+#12 5.836         "1": 724,
+#12 5.836         "2": 46,
+#12 5.836         "3": 4,
+#12 5.836         "4": 1
+#12 5.836       },
+#12 5.836       "mean_claim_tokens": 12.37,
+#12 5.836       "multi_doc_claims": 31
+#12 5.836     },
+#12 5.836     "val": {
+#12 5.836       "n_claims": 162,
+#12 5.836       "claim_labels": {
+#12 5.836         "SUPPORT": 66,
+#12 5.836         "NEI": 61,
+#12 5.836         "CONTRADICT": 35
+#12 5.836       },
+#12 5.836       "evidence_pairs": {
+#12 5.836         "SUPPORT": 72,
+#12 5.836         "CONTRADICT": 36
+#12 5.836       },
+#12 5.836       "rationale_size": {
+#12 5.836         "1": 173,
+#12 5.836         "2": 7,
+#12 5.836         "3": 2
+#12 5.836       },
+#12 5.836       "mean_claim_tokens": 12.17,
+#12 5.836       "multi_doc_claims": 6
+#12 5.836     },
+#12 5.836     "test": {
+#12 5.836       "n_claims": 300,
+#12 5.836       "claim_labels": {
+#12 5.836         "NEI": 112,
+#12 5.836         "SUPPORT": 124,
+#12 5.836         "CONTRADICT": 64
+#12 5.836       },
+#12 5.836       "evidence_pairs": {
+#12 5.836         "SUPPORT": 138,
+#12 5.836         "CONTRADICT": 71
+#12 5.836       },
+#12 5.836       "rationale_size": {
+#12 5.836         "1": 313,
+#12 5.836         "2": 22,
+#12 5.836         "3": 3
+#12 5.836       },
+#12 5.836       "mean_claim_tokens": 12.51,
+#12 5.836       "multi_doc_claims": 10
+#12 5.836     }
+#12 5.836   }
+#12 5.836 }
+#12 10.62 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+#12 89.24 Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10969.18it/s]
+#12 92.95 cached bi-encoder BAAI/bge-small-en-v1.5
+#12 135.5 Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 9824.26it/s]
+#12 135.5 cached cross-encoder cross-encoder/ms-marco-MiniLM-L-6-v2
+#12 139.9 Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10475.10it/s]
+#12 140.5 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+#12 142.2 Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 7483.59it/s]
+#12 142.2 Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 11212.15it/s]
+#12 142.8 Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 10169.96it/s]
+#12 142.8 {
+#12 142.8   "dense": {
+#12 142.8     "stage": "dense",
+#12 142.8     "backend": "BAAI/bge-small-en-v1.5",
+#12 142.8     "fallback": false,
+#12 142.8     "parameters": 33360000,
+#12 142.8     "size_mb": 127.3
+#12 142.8   },
+#12 142.8   "reranker": {
+#12 142.8     "stage": "reranker",
+#12 142.8     "backend": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+#12 142.8     "fallback": false,
+#12 142.8     "parameters": 22713601,
+#12 142.8     "size_mb": 86.6
+#12 142.8   },
+#12 142.8   "rationale": {
+#12 142.8     "stage": "rationale",
+#12 142.8     "backend": "artifacts/models/rationale_selector",
+#12 142.8     "fallback": false,
+#12 142.8     "parameters": 22713601,
+#12 142.8     "size_mb": 86.6
+#12 142.8   },
+#12 142.8   "verifier": {
+#12 142.8     "stage": "verifier",
+#12 142.8     "backend": "artifacts/models/verifier",
+#12 142.8     "fallback": false,
+#12 142.8     "parameters": 70831107,
+#12 142.8     "size_mb": 270.2
+#12 142.8   }
+#12 142.8 }
+#12 DONE 143.3s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 7.3s done
+#13 exporting manifest sha256:095b0d09a6ecd939c7c12b76992ea0b9f2f698f8c9b30fc34c7b546acca886a6
+#13 exporting manifest sha256:095b0d09a6ecd939c7c12b76992ea0b9f2f698f8c9b30fc34c7b546acca886a6 done
+#13 exporting config sha256:ee5e01d69fdcd35a89000561b09b9c64852d89966b6208b870412790dc7eff2b done
+#13 exporting attestation manifest sha256:0c57cc9fffd7b4374826963b4395f40d74e71135b481b905e9d639a05ae77f35 done
+#13 exporting manifest list sha256:a668450052c1ad66bc0dbbddf509fc7c4f190c5442224c54a4c8277ab36b8ea8 done
+#13 naming to docker.io/library/nlp-project:latest done
+#13 unpacking to docker.io/library/nlp-project:latest
+#13 unpacking to docker.io/library/nlp-project:latest 2.4s done
+#13 DONE 9.8s
+exit=0
