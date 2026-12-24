@@ -1,0 +1,111 @@
+"""Headless tests of the Streamlit demo and its presentation helpers (offline toy setup)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+import yaml
+from conftest import offline_config
+from streamlit.testing.v1 import AppTest
+
+from models.baseline import TfidfVerifier
+from src.components import TFIDF_VERIFIER_FILE
+from src.display import batch_rows, example_claims, highlight_abstract, score_rows
+from src.inference import DocumentPrediction
+from src.preprocessing import LABELS, Claim, Document
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture()
+def app_config(tmp_path: Path, toy_docs: list[Document], toy_claims: list[Claim]) -> Path:
+    """Processed toy data, a TF-IDF verifier and an offline config file on disk."""
+    processed = tmp_path / "processed"
+    processed.mkdir()
+    (processed / "corpus.jsonl").write_text("\n".join(d.model_dump_json() for d in toy_docs))
+    for split in ("fit", "val", "test"):
+        (processed / f"claims_{split}.jsonl").write_text(
+            "\n".join(c.model_dump_json() for c in toy_claims)
+        )
+    TfidfVerifier(C=10.0, max_features=500).fit(
+        [
+            "aspirin lowers heart attack risk",
+            "vitamin d prevents fractures",
+            "exercise causes insomnia",
+        ]
+        * 3,
+        [
+            "aspirin reduced myocardial infarction",
+            "did not reduce fractures",
+            "gut microbiota in mice",
+        ]
+        * 3,
+        list(LABELS) * 3,
+    ).save(tmp_path / "artifacts" / "models" / TFIDF_VERIFIER_FILE)
+    cfg = offline_config().model_dump(mode="json")
+    cfg["paths"] = {
+        "raw_dir": str(tmp_path / "raw"),
+        "processed_dir": str(processed),
+        "artifacts_dir": str(tmp_path / "artifacts"),
+    }
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(cfg))
+    return path
+
+
+def _app(app_config: Path, monkeypatch: pytest.MonkeyPatch) -> AppTest:
+    monkeypatch.setenv("FV_CONFIG", str(app_config))
+    return AppTest.from_file(str(ROOT / "app.py"), default_timeout=120).run()
+
+
+def test_app_verifies_a_claim(app_config: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    at = _app(app_config, monkeypatch)
+    assert not at.exception
+    at.text_area[0].input("Aspirin lowers the risk of myocardial infarction.").run()
+    at.button[0].click().run()
+    assert not at.exception and not at.error
+    rendered = " ".join(m.value for m in at.markdown)
+    assert "Verdict" in rendered
+    assert any(m.label == "Confidence" for m in at.metric)
+    assert any(m.label == "total" for m in at.metric)  # latency display
+
+
+def test_app_rejects_invalid_input(app_config: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    at = _app(app_config, monkeypatch)
+    at.text_area[0].input("hi").run()
+    at.button[0].click().run()
+    assert at.error and "full statement" in at.error[0].value
+
+
+def test_app_reports_missing_data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    cfg = offline_config().model_dump(mode="json")
+    cfg["paths"]["processed_dir"] = str(tmp_path / "missing")
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(cfg))
+    at = _app(path, monkeypatch)
+    assert at.error and "make data" in at.error[0].value
+
+
+def test_highlight_escapes_html_and_marks_rationale() -> None:
+    doc = Document(doc_id=1, title="t", sentences=("<b>bold</b> claim.", "Other sentence."))
+    pred = DocumentPrediction(
+        1,
+        "t",
+        1,
+        "SUPPORT",
+        {"SUPPORT": 0.9, "CONTRADICT": 0.05, "NEI": 0.05},
+        [0],
+        [0.87, 0.1],
+        {"bm25": 1.0, "cross_encoder": float("nan")},
+    )
+    out = highlight_abstract(doc, pred)
+    assert "&lt;b&gt;bold&lt;/b&gt;" in out and "<b>" not in out
+    assert out.count("<mark") == 1 and "0.87" in out
+    assert [r["score"] for r in score_rows(pred)] == ["BM25"]  # NaN cross-encoder score omitted
+
+
+def test_example_claims_and_batch_rows(toy_claims: list[Claim]) -> None:
+    examples = example_claims(toy_claims, per_label=1)
+    assert len(examples) == 3 and all(k.startswith("[gold: ") for k in examples)
+    assert batch_rows([], []) == []
