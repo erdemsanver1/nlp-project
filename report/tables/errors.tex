@@ -1,0 +1,23 @@
+\begin{table*}[!htbp]
+\centering
+\small
+
+\begin{tabular}{lrrp{6.2cm}}
+\toprule
+Category & n & Share & Definition (first failing stage) \\
+\midrule
+retrieval miss & 1 & 0.7\% & gold abstract not among first-stage candidates \\
+rerank demotion & 5 & 3.3\% & gold abstract in first-stage top-k but reranked out of it \\
+ranking cutoff & 52 & 34.2\% & gold abstract retrieved but ranked below the verified top-k \\
+rationale miss & 20 & 13.2\% & abstract verified but no gold rationale sentence selected \\
+false nei & 9 & 5.9\% & gold rationale (partly) selected but verdict NEI \\
+label flip & 15 & 9.9\% & opposite verdict (SUPPORT vs CONTRADICT) \\
+incomplete rationale & 9 & 5.9\% & correct label but no complete gold rationale in top-3 sentences \\
+spurious nei claim & 25 & 16.4\% & verdict asserted for a claim with no gold evidence \\
+wrong abstract & 16 & 10.5\% & verdict asserted on a non-evidence abstract (claim has evidence elsewhere) \\
+\textbf{total} & \textbf{152} & 100\% & 118 claims involved \\
+\bottomrule
+\end{tabular}
+\caption{Error taxonomy of the advanced system on test (unit: claim--abstract pair, 1 abstract(s) verified per claim).}
+\label{tab:errors}
+\end{table*}

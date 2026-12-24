@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\small
+
+\begin{tabular}{lrrr}
+\toprule
+Setting & Abs.\ label F1 & Sent.\ sel.+lab.\ F1 & Claim m-F1 \\
+\midrule
+Full pipeline (retrieved abstracts) & 57.5 & 38.7 & 67.6 \\
+Oracle abstracts (cited + gold) & 71.9 & 46.4 & 71.7 \\
+Seeds (3) mean $\pm$ std & 57.7 $\pm$ 1.4 & 38.8 $\pm$ 0.8 & 68.0 $\pm$ 0.3 \\
+\midrule
+Gold rationale: fine-tuned NLI & acc.\ 86.6 & 3-way 67.0 & n=209 \\
+Gold rationale: zero-shot NLI & acc.\ 74.6 & 3-way 42.1 & n=209 \\
+Gold rationale: TF-IDF LR & acc.\ 60.8 & 3-way 17.2 & n=209 \\
+\bottomrule
+\end{tabular}
+\caption{Oracle analyses and seed variance on test (x100). Bottom: label accuracy on gold (claim, abstract) pairs when the gold rationale is given (SUPPORT vs CONTRADICT, and 3-way including NEI).}
+\label{tab:oracle}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\small
+
+\begin{tabular}{lrr}
+\toprule
+Stage & CPU ms & MPS ms \\
+\midrule
+retrieval & 14.5 (18.0) & 7.5 (7.7) \\
+rerank & 1597.6 (1726.6) & 578.3 (651.4) \\
+rationale & 150.9 (266.9) & 79.8 (142.5) \\
+verification & 61.6 (146.3) & 49.9 (95.5) \\
+aggregation & 0.2 (0.5) & 0.1 (0.1) \\
+total & 1824.8 (2067.7) & 715.7 (892.8) \\
+\midrule
+dense: bge-small-en-v1.5 & 33.4M, 127.3 MB &  \\
+reranker: ms-marco-MiniLM-L-6-v2 & 22.7M, 86.6 MB &  \\
+rationale: rationale\_selector & 22.7M, 86.6 MB &  \\
+verifier: verifier & 70.8M, 270.2 MB &  \\
+\bottomrule
+\end{tabular}
+\caption{Single-claim latency of the advanced system (mean, p95 in parentheses; 30 test claims after 3 warm-up claims) and model sizes (parameters, fp32 weights).}
+\label{tab:latency}
+\end{table}

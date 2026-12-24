@@ -1,0 +1,17 @@
+\begin{table}[!htbp]
+\centering
+\small
+
+\begin{tabular}{lrrrrr}
+\toprule
+Backbone & LR & Trainable & Val m-F1 & Best ep. & Minutes \\
+\midrule
+nli-deberta-v3-xsmall & 2e-05 & 21.6M & 72.5 & 3 & 11.1 \\
+nli-deberta-v3-small & 2e-05 & 43.5M & 69.9 & 2 & 11.2 \\
+nli-deberta-v3-xsmall & 1e-05 & 21.6M & 70.0 & 2 & 8.0 \\
+nli-deberta-v3-xsmall & 3e-05 & 21.6M & 71.7 & 2 & 8.2 \\
+\bottomrule
+\end{tabular}
+\caption{Verifier fine-tuning runs (validation pairs, seed 42). The selected setting was re-trained with 3 seeds: val macro-F1 72.4 $\pm$ 0.2.}
+\label{tab:sweep}
+\end{table}

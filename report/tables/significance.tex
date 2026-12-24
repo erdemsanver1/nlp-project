@@ -1,0 +1,21 @@
+\begin{table}[!htbp]
+\centering
+\small
+
+\begin{tabular}{llrrrr}
+\toprule
+Advanced vs & Metric & $\Delta$ & 95\% CI & $p$ & $p_{\text{Holm}}$ \\
+\midrule
+BM25 + TF-IDF LR & Abs.\ label F1 & +21.8 & [+14.3, +29.2] & $<$0.001 & $<$0.001 \\
+ & Claim m-F1 & +24.8 & [+16.7, +32.5] & $<$0.001 & $<$0.001 \\
+ & FEVER & +30.3 & [+23.3, +37.0] & $<$0.001 & $<$0.001 \\
+ & McNemar (claim label) & 109 vs 40 &  & $<$0.001 &  \\
+BM25 + zero-shot NLI & Abs.\ label F1 & +20.8 & [+13.5, +28.1] & $<$0.001 & $<$0.001 \\
+ & Claim m-F1 & +17.0 & [+10.2, +23.9] & $<$0.001 & $<$0.001 \\
+ & FEVER & +13.7 & [+7.7, +19.7] & $<$0.001 & $<$0.001 \\
+ & McNemar (claim label) & 81 vs 30 &  & $<$0.001 &  \\
+\bottomrule
+\end{tabular}
+\caption{Significance of the advanced system over the baselines on test. $\Delta$ = advanced $-$ baseline (x100); McNemar reports claims only the advanced system / only the baseline labels correctly.}
+\label{tab:significance}
+\end{table}

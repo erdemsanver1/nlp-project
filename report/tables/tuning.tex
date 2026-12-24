@@ -1,0 +1,22 @@
+\begin{table*}[!htbp]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Component & Grid & Selected & Val score \\
+\midrule
+BM25 & $k_1 \in \{0.6..2.0\}$, $b \in \{0.3..0.9\}$ & $k_1=1.2$, $b=0.9$ & 85.6 \\
+Hybrid fusion & linear $\alpha \in \{0,0.1..1\}$, RRF $k \in \{10,30,60\}$ & linear, $\alpha=0.9$ & 91.0 \\
+Reranking & depth $\in \{10,20,50\}$, weight $\in \{0..1\}$ & depth 50, weight 0.5 & 92.4 \\
+Rationale thr.\ (trained) & 11 values in $[0.01, 0.9]$ & 0.2 & 57.9 \\
+Rationale thr.\ (zero-shot) & 11 values in $[0.01, 0.9]$ & 0.7 & 55.0 \\
+Rationale thr.\ (TF-IDF) & 11 values in $[0.01, 0.9]$ & 0.2 & 38.1 \\
+Verifier & backbone $\in$ \{xsmall, small\}, lr $\in \{1,2,3\}\cdot10^{-5}$ & nli-deberta-v3-xsmall, lr 2e-05 & 72.5 \\
+TF-IDF LR & $C \in \{0.001..10\}$ & $C=0.01$ & 43.6 \\
+Decision (advanced) & abstracts $\in \{1,2,3,5\}$, thr.\ $\in \{0.3..0.9\}$, 3 aggregators & 1 abstr., thr.\ 0.3, top1 & 63.2 \\
+\bottomrule
+\end{tabular}}
+\caption{Hyper-parameters selected on the validation split (never on test). Val score: nDCG@10 for retrieval, sentence F1 for rationale thresholds, pair macro-F1 for verifiers, abstract label-only F1 for the decision rule (x100).}
+\label{tab:tuning}
+\end{table*}

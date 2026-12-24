@@ -19,6 +19,7 @@
 \usepackage{xcolor}
 \usepackage{caption}
 \usepackage{subcaption}
+\usepackage[section]{placeins}  % floats never cross a section boundary
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[numbers,sort&compress]{natbib}
@@ -93,16 +94,9 @@ evidence aggregators (top-1, max, rank-weighted vote), and the offline fallbacks
 
 \subsection{Training procedure and hyper-parameters}
 \input{tables/tuning}
-\input{tables/sweep}
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.48\linewidth]{figures/training_curves.pdf}
-\caption{Validation macro-F1 per epoch of the verifier fine-tuning runs.}
-\label{fig:training}
-\end{figure}
 \todo{Explain how training examples are built (gold rationales, partial rationales, distractor sentences,
 hard NEI negatives), the optimisation set-up (AdamW, warm-up, frozen embeddings, best-epoch selection on
-validation), the staged backbone/learning-rate search (Table~\ref{tab:sweep}, Figure~\ref{fig:training})
+validation), the staged backbone/learning-rate search (Appendix~\ref{app:training})
 and how every other hyper-parameter was selected on validation only (Table~\ref{tab:tuning}).}
 
 \subsection{Implementation details}
@@ -182,8 +176,21 @@ claims, over-trust in model verdicts, dataset biases and annotation artefacts
 \todo{Answer the research questions in a few sentences and list concrete next steps.}
 
 % Lists every entry of references.bib until the text cites them; remove once all are cited.
+% (Appendices follow the references and do not count towards the 5-10 page limit.)
 \nocite{*}
 \bibliographystyle{plainnat}
 \bibliography{references}
+
+\clearpage
+\appendix
+\section{Verifier training runs}
+\label{app:training}
+\input{tables/sweep}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/training_curves.pdf}
+\caption{Validation macro-F1 per epoch of the verifier fine-tuning runs.}
+\label{fig:training}
+\end{figure}
 
 \end{document}

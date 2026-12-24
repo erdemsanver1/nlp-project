@@ -1,0 +1,20 @@
+\begin{table*}[!htbp]
+\centering
+\small
+
+\begin{tabular}{lrrrr}
+\toprule
+Variant & Abs.\ label F1 & Abs.\ rat.\ F1 & Sent.\ sel.+lab.\ F1 & Claim m-F1 \\
+\midrule
+Advanced (full) & 57.5 & 52.7 & 38.7 & 67.6 \\
+BM25 instead of hybrid & 53.6 (-3.9) & 49.7 (-3.0) & 36.2 (-2.5) & 65.1 (-2.5) \\
+Dense instead of hybrid & 57.4 (-0.2) & 52.5 (-0.2) & 38.8 (+0.1) & 68.3 (+0.6) \\
+No cross-encoder reranker & 57.6 (+0.1) & 52.6 (-0.1) & 38.7 (+0.0) & 65.7 (-2.0) \\
+Zero-shot rationale selector & 53.2 (-4.3) & 47.9 (-4.8) & 31.6 (-7.1)$^{*}$ & 61.1 (-6.5) \\
+Whole abstract as evidence & 40.6 (-16.9)$^{*}$ & 9.0 (-43.7)$^{*}$ & 16.0 (-22.7)$^{*}$ & 53.6 (-14.0)$^{*}$ \\
+Zero-shot NLI verifier & 41.7 (-15.8)$^{*}$ & 39.3 (-13.4)$^{*}$ & 28.4 (-10.3)$^{*}$ & 53.9 (-13.7)$^{*}$ \\
+\bottomrule
+\end{tabular}
+\caption{Ablations on test (x100). Each row changes one component of the advanced system; decision thresholds are re-tuned on validation for every variant. Parentheses: difference to the full system; $^{*}$: paired bootstrap $p<0.05$ after Holm correction.}
+\label{tab:ablation}
+\end{table*}

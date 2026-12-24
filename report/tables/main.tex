@@ -1,0 +1,19 @@
+\begin{table*}[!htbp]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+System & Abs.\ label & Abs.\ rat. & Sent.\ sel. & Sent.\ sel.+lab. & Claim acc. & Claim m-F1 & FEVER \\
+\midrule
+BM25 + TF-IDF LR & 35.7 & 27.5 & 23.5 & 16.1 & 46.7 & 42.8 & 31.3 \\
+\quad\scriptsize 95\% CI & \scriptsize[29.5, 41.7] & \scriptsize[21.7, 33.2] & \scriptsize[19.7, 27.4] & \scriptsize[12.5, 19.6] & \scriptsize[41.0, 52.3] & \scriptsize[37.0, 48.3] & \scriptsize[26.0, 36.7] \\
+BM25 + zero-shot NLI & 36.8 & 34.3 & 23.1 & 19.5 & 52.7 & 50.6 & 48.0 \\
+\quad\scriptsize 95\% CI & \scriptsize[29.3, 44.1] & \scriptsize[27.1, 41.3] & \scriptsize[18.7, 27.6] & \scriptsize[15.2, 23.9] & \scriptsize[47.0, 58.3] & \scriptsize[44.5, 56.5] & \scriptsize[42.3, 53.7] \\
+Advanced (full) & 57.5 & 52.7 & 44.0 & 38.7 & 69.7 & 67.6 & 61.7 \\
+\quad\scriptsize 95\% CI & \scriptsize[50.4, 64.4] & \scriptsize[45.6, 59.5] & \scriptsize[38.6, 49.3] & \scriptsize[32.9, 44.4] & \scriptsize[64.3, 74.7] & \scriptsize[61.8, 73.1] & \scriptsize[56.0, 67.3] \\
+\bottomrule
+\end{tabular}}
+\caption{Test results (x100, official SciFact dev split, 300 claims). F1 scores follow the official abstract- and sentence-level definitions; brackets give 95\% bootstrap confidence intervals (5000 claim resamples).}
+\label{tab:main}
+\end{table*}
