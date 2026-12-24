@@ -16,15 +16,15 @@ retrieval:
   method: bm25
   candidates: 50
   bm25:
-    k1: 1.2
-    b: 0.75
+    k1: 1.2   # tuned on val
+    b: 0.9   # tuned on val
 
 reranker:
   enabled: false
 
 rationale:
   method: tfidf
-  threshold: 0.0
+  threshold: 0.2   # tuned on val
   max_sentences: 3
 
 verifier:
@@ -32,10 +32,10 @@ verifier:
   finetuned_dir: null
 
 aggregation:
-  docs_per_claim: 3
-  doc_threshold: 0.5
-  method: weighted
-  temperature: 1.0
+  docs_per_claim: 1   # tuned on val
+  doc_threshold: 0.3   # tuned on val
+  method: top1   # tuned on val
+  temperature: 0.1   # only used by the weighted vote
 
 training:
   nei_negatives_per_claim: 2
