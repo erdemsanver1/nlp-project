@@ -70,3 +70,16 @@ def test_length_grouped_batches_cover_all_indices_with_similar_lengths() -> None
     )
     assert sorted(i for b in batches for i in b) == lengths
     assert all(max(b) - min(b) == 9 for b in batches)  # one chunk -> contiguous length ranges
+
+
+def test_fine_tune_can_freeze_embeddings(tiny_nli_scorer: PairScorer) -> None:
+    hp = FineTuneConfig(
+        epochs=1, batch_size=4, learning_rate=5e-3, max_length=48, freeze_embeddings=True
+    )
+    before = tiny_nli_scorer.model.get_input_embeddings().weight.detach().clone()
+    nli = [PairExample("aspirin reduced risk", "aspirin lowers risk", i % 3) for i in range(6)]
+    log = fine_tune(tiny_nli_scorer, nli, nli, hp, "nli", seed=0)
+    assert np.allclose(
+        before.numpy(), tiny_nli_scorer.model.get_input_embeddings().weight.detach().numpy()
+    )
+    assert 0 < log["trainable_parameters"] < tiny_nli_scorer.num_parameters

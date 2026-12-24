@@ -91,14 +91,18 @@ def fine_tune(
     model, device = scorer.model, scorer.device
     lr = learning_rate or hp.learning_rate
     to_model = label_order(scorer.id2label) if task == "nli" else None
+    if hp.freeze_embeddings:
+        for param in model.get_input_embeddings().parameters():
+            param.requires_grad_(False)
+    trainable = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
     no_decay = ("bias", "LayerNorm.weight", "layernorm", "norm.weight")
     groups = [
         {
-            "params": [p for n, p in model.named_parameters() if not any(k in n for k in no_decay)],
+            "params": [p for n, p in trainable if not any(k in n for k in no_decay)],
             "weight_decay": hp.weight_decay,
         },
         {
-            "params": [p for n, p in model.named_parameters() if any(k in n for k in no_decay)],
+            "params": [p for n, p in trainable if any(k in n for k in no_decay)],
             "weight_decay": 0.0,
         },
     ]
@@ -159,6 +163,7 @@ def fine_tune(
         "val_score": best_score,
         "history": history,
         "train_seconds": round(time.perf_counter() - start, 1),
+        "trainable_parameters": sum(p.numel() for _, p in trainable),
         "n_train": len(train),
         "n_val": len(val),
     }
@@ -260,9 +265,14 @@ class Trainer:
         runs: list[dict] = []
 
         def run(name: str, rate: float) -> dict:
+            path = sweep_dir / f"{name.split('/')[-1]}_lr{rate:g}"
+            if (path / "training_log.json").exists():  # resume a finished run
+                log = json.loads((path / "training_log.json").read_text(encoding="utf-8"))
+                runs.append(log)
+                return log
             scorer, log = self._verifier_run(name, rate, hp.seeds[0])
-            log["path"] = str(sweep_dir / f"{name.split('/')[-1]}_lr{rate:g}")
-            _save(scorer, Path(log["path"]), log)
+            log["path"] = str(path)
+            _save(scorer, path, log)
             del scorer
             if self.factory.device == "mps":
                 torch.mps.empty_cache()
@@ -289,8 +299,12 @@ class Trainer:
         )
         seeds = [best]
         for seed in hp.seeds[1:]:
+            path = self.cfg.paths.models_dir / f"{vc.finetuned_dir}_seed{seed}"
+            if (path / "training_log.json").exists():
+                seeds.append(json.loads((path / "training_log.json").read_text(encoding="utf-8")))
+                continue
             scorer, log = self._verifier_run(best["init"], best["learning_rate"], seed)
-            _save(scorer, self.cfg.paths.models_dir / f"{vc.finetuned_dir}_seed{seed}", log)
+            _save(scorer, path, log)
             del scorer
             seeds.append(log)
         payload = {
