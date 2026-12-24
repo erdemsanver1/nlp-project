@@ -1,0 +1,25 @@
+# Environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Downloaded / generated data (re-created by `make data`)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Large binary artifacts (re-created by `make train` / `make index`)
+artifacts/models/
+artifacts/index/
+artifacts/cache/
+
+# LaTeX intermediates
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
