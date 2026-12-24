@@ -23,3 +23,6 @@ report/*.log
 report/*.out
 report/*.bbl
 report/*.blg
+
+# Intermediate LaTeX output (the deliverable is ./report.pdf)
+report/main.pdf
