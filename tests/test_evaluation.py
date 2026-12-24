@@ -166,3 +166,10 @@ def test_mcnemar_and_holm() -> None:
     assert result["p_value"] == pytest.approx(2 * 0.5**10, abs=1e-6)
     assert mcnemar_exact(a, a)["p_value"] == 1.0
     assert holm([0.01, 0.04, 0.03]) == [0.03, 0.06, 0.06]
+
+
+def test_latex_escaping_and_percent_format() -> None:
+    from src.reporting import pct, tex
+
+    assert tex("IL-6 & TNF_a 50% {x}") == r"IL-6 \& TNF\_a 50\% \{x\}"
+    assert pct(0.61234) == "61.2" and pct(None) == "--"
