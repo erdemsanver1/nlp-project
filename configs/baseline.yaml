@@ -40,6 +40,6 @@ aggregation:
 training:
   nei_negatives_per_claim: 2
   tfidf:
-    C: 1.0
-    C_grid: [0.1, 1.0, 10.0]
+    C: 0.01              # selected on val (artifacts/training/tfidf_verifier.json)
+    C_grid: [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]
     max_features: 50000
