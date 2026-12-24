@@ -1,0 +1,189 @@
+% Technical report: two-stage scientific claim verification on SciFact.
+% Build: `make report` (runs src.reporting, then tectonic) -> ../report.pdf
+%
+% All tables (tables/*.tex) and figures (figures/*.pdf) are generated from
+% artifacts/metrics.json and artifacts/error_analysis.json by `python -m src.reporting`.
+% Do not edit them by hand; re-run the scripts instead.
+%
+% Every \todo{...} box marks text the author still has to write. The rubric asks for
+% 5-10 pages excluding references and appendices, and an abstract of 150-200 words.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\todo}[1]{\par\noindent\fcolorbox{orange!70!black}{orange!8}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{To write:} #1}}\par\medskip}
+
+\title{Two-Stage Scientific Claim Verification:\\Hybrid Evidence Retrieval and Fine-Tuned NLI on SciFact}
+\author{Author name\\ \small NLP Final Project, Option 2 (Fact Verification with Evidence Retrieval)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{150--200 words: the problem (verifying scientific claims against a corpus of abstracts), the approach
+(hybrid retrieval, cross-encoder reranking, rationale selection, NLI verification, aggregation), the main
+test results with their confidence intervals (Table~\ref{tab:main}), the strongest ablation finding
+(Table~\ref{tab:ablation}) and the dominant error category (Table~\ref{tab:errors}).}
+\end{abstract}
+
+\section{Introduction}
+\todo{Problem statement and motivation (scientific misinformation, why retrieval plus inference is needed);
+the research questions this project answers, e.g.\ (RQ1) does hybrid retrieval beat BM25 and dense
+retrieval on scientific claims, (RQ2) how much does each pipeline stage contribute, (RQ3) where does the
+system fail; a short list of contributions.}
+
+\section{Related Work}
+\todo{Literature review covering at least 10 papers: fact-verification datasets
+\citep{thorne2018fever,wadden2020scifact,diggelmann2020climatefever,jiang2020hover}; sparse, dense and hybrid
+retrieval \citep{robertson2009bm25,karpukhin2020dpr,reimers2019sbert,xiao2023cpack,cormack2009rrf,thakur2021beir};
+reranking \citep{nogueira2019monobert,nguyen2016msmarco}; NLI and encoders
+\citep{bowman2015snli,williams2018mnli,devlin2019bert,he2023debertav3,wang2020minilm}; SciFact systems
+\citep{wadden2022multivers,pradeep2021vert5erini,li2021paragraphjoint}; evidence aggregation
+\citep{zhou2019gear,liu2020kgat}; robustness and artefacts \citep{schuster2021vitaminc,gururangan2018artifacts}.
+Position this work relative to them.}
+
+\section{Methodology}
+\subsection{Dataset and preprocessing}
+\input{tables/data}
+\todo{Describe SciFact \citep{wadden2020scifact}, the use of the official dev split as test (hidden test
+labels), the grouped fit/validation split (claims sharing a cited abstract stay together), text
+normalisation and schema validation (\texttt{src/preprocessing.py}); refer to Table~\ref{tab:data} and to
+\texttt{notebooks/exploration.ipynb}.}
+
+\subsection{Model architecture}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\footnotesize},
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, text width=21mm, fill=blue!4},
+  arrow/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (claim) {Claim};
+\node[box, right=of claim] (ret) {BM25 + BGE-small\\fusion (top-50)};
+\node[box, right=of ret] (rr) {Cross-encoder\\reranking};
+\node[box, right=of rr] (rat) {Rationale\\selector};
+\node[box, right=of rat] (nli) {NLI verifier\\(DeBERTa-v3)};
+\node[box, below=of nli] (agg) {Aggregation\\over abstracts};
+\node[box, left=of agg] (out) {Label + rationales};
+\draw[arrow] (claim) -- (ret); \draw[arrow] (ret) -- (rr); \draw[arrow] (rr) -- (rat);
+\draw[arrow] (rat) -- (nli); \draw[arrow] (nli) -- (agg); \draw[arrow] (agg) -- (out);
+\end{tikzpicture}
+\caption{Pipeline of the advanced system (\texttt{src/inference.py}).}
+\label{fig:pipeline}
+\end{figure}
+\todo{Describe each stage of Figure~\ref{fig:pipeline} and the two baselines: Okapi BM25
+\citep{robertson2009bm25}, the BGE-small bi-encoder \citep{xiao2023cpack}, linear and reciprocal-rank
+fusion \citep{cormack2009rrf}, the MS MARCO MiniLM cross-encoder \citep{wang2020minilm,nogueira2019monobert},
+the rationale selector, the DeBERTa-v3 NLI verifier \citep{he2023debertav3}, the decision rule and the
+evidence aggregators (top-1, max, rank-weighted vote), and the offline fallbacks.}
+
+\subsection{Training procedure and hyper-parameters}
+\input{tables/tuning}
+\input{tables/sweep}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/training_curves.pdf}
+\caption{Validation macro-F1 per epoch of the verifier fine-tuning runs.}
+\label{fig:training}
+\end{figure}
+\todo{Explain how training examples are built (gold rationales, partial rationales, distractor sentences,
+hard NEI negatives), the optimisation set-up (AdamW, warm-up, frozen embeddings, best-epoch selection on
+validation), the staged backbone/learning-rate search (Table~\ref{tab:sweep}, Figure~\ref{fig:training})
+and how every other hyper-parameter was selected on validation only (Table~\ref{tab:tuning}).}
+
+\subsection{Implementation details}
+\todo{Libraries and versions (\texttt{requirements.txt}), hardware, seeds, caching of pair scores,
+configuration files, test suite, Docker image, and how to reproduce the results (\texttt{make all}).}
+
+\section{Experiments}
+\subsection{Experimental setup}
+\todo{Metrics and why: official SciFact abstract-level (label-only, rationalized) and sentence-level
+(selection, selection+label) F1, claim-level accuracy and macro-F1, a FEVER-style strict score, and
+retrieval Recall/Precision@k, nDCG@10 and MRR. Statistical protocol: paired bootstrap over claims
+\citep{koehn2004significance,bergkirkpatrick2012significance,efron1993bootstrap}, exact McNemar
+\citep{mcnemar1947,dietterich1998tests}, Holm correction \citep{holm1979}.}
+
+\subsection{Baseline comparisons}
+\input{tables/main}
+\input{tables/significance}
+\todo{Compare the advanced system against both baselines (Tables~\ref{tab:main} and~\ref{tab:significance}).}
+
+\subsection{Retrieval}
+\input{tables/retrieval}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/retrieval_recall.pdf}
+\caption{Recall@k of the retrievers on test.}
+\label{fig:recall}
+\end{figure}
+\todo{Evaluate retrieval separately from verification (Table~\ref{tab:retrieval}, Figure~\ref{fig:recall}).}
+
+\subsection{Ablation studies}
+\input{tables/ablation}
+\todo{Discuss the contribution of each component (Table~\ref{tab:ablation}).}
+
+\subsection{Hyper-parameter sensitivity, oracle analyses, variance and efficiency}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/tuning_curves.pdf}
+\caption{Validation curves: hybrid fusion weight (left) and verdict threshold per number of verified
+abstracts (right).}
+\label{fig:tuning}
+\end{figure}
+\input{tables/oracle}
+\input{tables/latency}
+\todo{Interpret Figure~\ref{fig:tuning}, the oracle-abstract and gold-rationale results and the seed
+variance (Table~\ref{tab:oracle}), and the latency/model-size trade-off (Table~\ref{tab:latency}).}
+
+\section{Error Analysis}
+\input{tables/errors}
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/error_categories.pdf}
+\caption{Errors per category.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.42\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/confusion.pdf}
+\caption{Claim-level confusion matrix.}
+\end{subfigure}
+\caption{Error distribution of the advanced system on test.}
+\label{fig:errors}
+\end{figure}
+\input{tables/error_tags}
+\input{tables/error_examples}
+\todo{At least two pages. (1) Quantitative breakdown of the categorised errors (Table~\ref{tab:errors},
+Figure~\ref{fig:errors}) and which phenomena are associated with misses (Table~\ref{tab:tags}).
+(2) Qualitative analysis of representative examples (Table~\ref{tab:examples};
+more in \texttt{artifacts/error\_analysis.md}). (3) Discussion of failure modes: why each category occurs
+and what would fix it.}
+
+\section{Discussion}
+\todo{Insights across experiments; limitations (corpus size, single dataset, abstract-only evidence,
+validation-set size, hardware constraints); ethical considerations (automated fact-checking of medical
+claims, over-trust in model verdicts, dataset biases and annotation artefacts
+\citep{gururangan2018artifacts}).}
+
+\section{Conclusion and Future Work}
+\todo{Answer the research questions in a few sentences and list concrete next steps.}
+
+% Lists every entry of references.bib until the text cites them; remove once all are cited.
+\nocite{*}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

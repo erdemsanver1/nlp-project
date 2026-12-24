@@ -18,6 +18,7 @@ from pathlib import Path
 
 from src.config import load_config
 from src.figures import render_all
+from src.readme_tables import render_sections, update_readme
 
 MAIN = (
     ("lexical_baseline", "BM25 + TF-IDF LR"),
@@ -523,6 +524,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Render report tables and figures")
     parser.add_argument("--config", default="configs/config.yaml")
     parser.add_argument("--out", type=Path, default=Path("report"))
+    parser.add_argument(
+        "--readme",
+        type=Path,
+        default=Path("README.md"),
+        help="README whose marked result blocks are regenerated",
+    )
     args = parser.parse_args(argv)
     art = load_config(args.config).paths.artifacts_dir
     metrics = json.loads((art / "metrics.json").read_text(encoding="utf-8"))
@@ -547,7 +554,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     for name, body in tables.items():
         (tables_dir / f"{name}.tex").write_text(body, encoding="utf-8")
     figures = render_all(metrics, errors, args.out / "figures")
-    print(f"wrote {len(tables)} tables and {len(figures)} figures")
+    if args.readme.exists():
+        update_readme(args.readme, render_sections(metrics, errors))
+    print(f"wrote {len(tables)} tables and {len(figures)} figures; updated {args.readme}")
 
 
 if __name__ == "__main__":

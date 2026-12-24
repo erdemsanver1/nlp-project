@@ -173,3 +173,17 @@ def test_latex_escaping_and_percent_format() -> None:
 
     assert tex("IL-6 & TNF_a 50% {x}") == r"IL-6 \& TNF\_a 50\% \{x\}"
     assert pct(0.61234) == "61.2" and pct(None) == "--"
+
+
+def test_update_readme_replaces_only_marked_blocks(tmp_path) -> None:
+    from src.readme_tables import update_readme
+
+    readme = tmp_path / "README.md"
+    readme.write_text("intro\n<!-- BEGIN:main -->\nold\n<!-- END:main -->\noutro\n")
+    update_readme(readme, {"main": "| a |\n| --- |"})
+    assert (
+        readme.read_text()
+        == "intro\n<!-- BEGIN:main -->\n| a |\n| --- |\n<!-- END:main -->\noutro\n"
+    )
+    with pytest.raises(ValueError, match="missing"):
+        update_readme(readme, {"missing": "x"})
