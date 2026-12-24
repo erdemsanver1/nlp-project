@@ -6,6 +6,7 @@ and double as offline fallbacks for the neural components in ``advanced.py``.
 
 from __future__ import annotations
 
+import copy
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
@@ -65,6 +66,11 @@ class BM25Retriever:
         self._build_weights()
         return self
 
+    def with_params(self, k1: float, b: float) -> BM25Retriever:
+        """Return a copy with new ``k1``/``b`` that shares the fitted term statistics."""
+        clone = copy.copy(self)
+        return clone.set_params(k1, b)
+
     def _build_weights(self) -> None:
         if self._tf is None:
             raise RuntimeError("BM25Retriever.fit must be called before scoring")
@@ -113,6 +119,14 @@ class TfidfSentenceScorer:
             return np.zeros(0)
         matrix = self.vectorizer.transform([claim, *sentences])
         return np.asarray((matrix[1:] @ matrix[0].T).todense()).ravel()
+
+    def score_pairs(self, pairs: Sequence[tuple[str, str]]) -> np.ndarray:
+        """Cosine similarity for each (claim, sentence) pair, vectorised."""
+        if not pairs:
+            return np.zeros(0)
+        claims = self.vectorizer.transform([c for c, _ in pairs])
+        sentences = self.vectorizer.transform([s for _, s in pairs])
+        return np.asarray(claims.multiply(sentences).sum(axis=1)).ravel()
 
 
 def _pair_features(

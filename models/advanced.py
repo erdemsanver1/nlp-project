@@ -69,6 +69,11 @@ class PairScorer:
         """Number of model parameters."""
         return count_parameters(self.model)
 
+    def clear_cache(self) -> None:
+        """Forget memoised logits (required after the model weights change)."""
+        if self._cache is not None:
+            self._cache.clear()
+
     @torch.inference_mode()
     def _forward(self, pairs: Sequence[Pair]) -> np.ndarray:
         enc = self.tokenizer(
@@ -146,7 +151,9 @@ class DenseRetriever:
                 missing, self._encode([self.query_prefix + q for q in missing]), strict=True
             ):
                 self._query_cache[query] = emb
-        sims = np.stack([self._query_cache[q] for q in queries]) @ self.doc_embeddings.T
+        # One matrix-vector product per query keeps scores bit-identical between
+        # single and batched calls (a matrix-matrix product rounds differently).
+        sims = np.stack([self.doc_embeddings @ self._query_cache[q] for q in queries])
         return {"dense": sims, "first_stage": sims}
 
 
