@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10529.15it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 9995.96it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 9977.16it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 6656.42it/s]
+2026-12-24 18:31:24,527 INFO __main__: lexical_baseline: test {'abstract_label_f1': 0.357, 'abstract_rationalized_f1': 0.2753, 'sentence_selection_f1': 0.2354, 'sentence_label_f1': 0.1614, 'claim_accuracy': 0.4667, 'claim_macro_f1': 0.428, 'fever_score': 0.3133}
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 8969.87it/s]
+2026-12-24 18:31:43,808 INFO __main__: zeroshot_nli_baseline: test {'abstract_label_f1': 0.3676, 'abstract_rationalized_f1': 0.3427, 'sentence_selection_f1': 0.2314, 'sentence_label_f1': 0.195, 'claim_accuracy': 0.5267, 'claim_macro_f1': 0.5062, 'fever_score': 0.48}
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 11153.45it/s]
+2026-12-24 18:36:15,338 INFO __main__: advanced: test {'abstract_label_f1': 0.5753, 'abstract_rationalized_f1': 0.5269, 'sentence_selection_f1': 0.4401, 'sentence_label_f1': 0.3872, 'claim_accuracy': 0.6967, 'claim_macro_f1': 0.6763, 'fever_score': 0.6167}
+2026-12-24 18:39:10,639 INFO __main__: ablation_bm25_only: test {'abstract_label_f1': 0.5359, 'abstract_rationalized_f1': 0.4972, 'sentence_selection_f1': 0.416, 'sentence_label_f1': 0.3618, 'claim_accuracy': 0.68, 'claim_macro_f1': 0.6513, 'fever_score': 0.6}
+2026-12-24 18:39:53,701 INFO __main__: ablation_dense_only: test {'abstract_label_f1': 0.5738, 'abstract_rationalized_f1': 0.5246, 'sentence_selection_f1': 0.4476, 'sentence_label_f1': 0.3881, 'claim_accuracy': 0.7033, 'claim_macro_f1': 0.6826, 'fever_score': 0.6233}
+2026-12-24 18:40:05,920 INFO __main__: ablation_no_reranker: test {'abstract_label_f1': 0.5762, 'abstract_rationalized_f1': 0.5263, 'sentence_selection_f1': 0.439, 'sentence_label_f1': 0.3874, 'claim_accuracy': 0.68, 'claim_macro_f1': 0.6567, 'fever_score': 0.6167}
+2026-12-24 18:40:56,827 INFO __main__: ablation_zero_shot_rationale: test {'abstract_label_f1': 0.5325, 'abstract_rationalized_f1': 0.4793, 'sentence_selection_f1': 0.3636, 'sentence_label_f1': 0.3158, 'claim_accuracy': 0.6333, 'claim_macro_f1': 0.6113, 'fever_score': 0.58}
+2026-12-24 18:44:08,899 INFO __main__: ablation_no_rationale_selection: test {'abstract_label_f1': 0.406, 'abstract_rationalized_f1': 0.0896, 'sentence_selection_f1': 0.1991, 'sentence_label_f1': 0.1603, 'claim_accuracy': 0.56, 'claim_macro_f1': 0.5359, 'fever_score': 0.5167}
+2026-12-24 18:44:32,305 INFO __main__: ablation_zero_shot_verifier: test {'abstract_label_f1': 0.4169, 'abstract_rationalized_f1': 0.3927, 'sentence_selection_f1': 0.3426, 'sentence_label_f1': 0.2838, 'claim_accuracy': 0.5533, 'claim_macro_f1': 0.539, 'fever_score': 0.5067}
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 10700.30it/s]
+2026-12-24 18:45:08,165 INFO __main__: seed43: test {'abstract_label_f1': 0.594, 'abstract_rationalized_f1': 0.545, 'sentence_selection_f1': 0.4413, 'sentence_label_f1': 0.3989, 'claim_accuracy': 0.7067, 'claim_macro_f1': 0.6841, 'fever_score': 0.63}
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 8124.52it/s]
+2026-12-24 18:45:34,724 INFO __main__: seed44: test {'abstract_label_f1': 0.5604, 'abstract_rationalized_f1': 0.5165, 'sentence_selection_f1': 0.4267, 'sentence_label_f1': 0.3784, 'claim_accuracy': 0.7, 'claim_macro_f1': 0.6789, 'fever_score': 0.6167}
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9338.30it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 7754.92it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 10802.37it/s]
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 11186.14it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19123.55it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 15368.58it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 51720.72it/s]
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 27419.96it/s]
+2026-12-24 18:47:08,307 INFO __main__: wrote artifacts/metrics.json
