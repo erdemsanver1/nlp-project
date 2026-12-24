@@ -59,3 +59,14 @@ def test_fine_tune_binary_and_nli_on_tiny_model(
     assert 1 <= log["best_epoch"] <= 2
     metrics = evaluate_examples(tiny_nli_scorer, nli, "nli")
     assert 0.0 <= metrics["macro_f1"] <= 1.0
+
+
+def test_length_grouped_batches_cover_all_indices_with_similar_lengths() -> None:
+    from src.training import length_grouped_batches
+
+    lengths = list(range(100))
+    batches = length_grouped_batches(
+        lengths, batch_size=10, rng=np.random.default_rng(0), chunk_batches=10
+    )
+    assert sorted(i for b in batches for i in b) == lengths
+    assert all(max(b) - min(b) == 9 for b in batches)  # one chunk -> contiguous length ranges

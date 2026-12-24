@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
 import time
 from collections.abc import Sequence
 from pathlib import Path
@@ -35,6 +36,7 @@ from src.preprocessing import LABELS, SciFactData, load_processed
 from src.training_data import PairExample, rationale_examples, verifier_examples
 
 LOGGER = get_logger(__name__)
+PAD_MULTIPLE = 32  # bounds the number of distinct tensor shapes per epoch
 
 
 def evaluate_examples(
@@ -52,6 +54,23 @@ def evaluate_examples(
     pred = logits[:, label_order(scorer.id2label)].argmax(axis=1)
     macro = float(f1_score(gold, pred, average="macro", labels=[0, 1, 2], zero_division=0))
     return {"macro_f1": macro, "accuracy": float((gold == pred).mean()), "score": macro}
+
+
+def length_grouped_batches(
+    lengths: Sequence[int], batch_size: int, rng: np.random.Generator, chunk_batches: int = 50
+) -> list[list[int]]:
+    """Random batches of similar-length examples (less padding, fewer tensor shapes).
+
+    Indices are shuffled, sorted by length within chunks of ``chunk_batches``
+    batches, cut into batches, and the batches are shuffled again.
+    """
+    order = rng.permutation(len(lengths))
+    batches: list[list[int]] = []
+    span = batch_size * chunk_batches
+    for start in range(0, len(order), span):
+        chunk = sorted(order[start : start + span].tolist(), key=lambda i: lengths[i])
+        batches.extend(chunk[j : j + batch_size] for j in range(0, len(chunk), batch_size))
+    return [batches[i] for i in rng.permutation(len(batches))]
 
 
 def fine_tune(
@@ -87,20 +106,22 @@ def fine_tune(
     total = hp.epochs * math.ceil(len(train) / hp.batch_size)
     scheduler = get_linear_schedule_with_warmup(optimizer, int(hp.warmup_ratio * total), total)
     rng = np.random.default_rng(seed)
+    lengths = [len(e.text_a) + len(e.text_b) for e in train]
+    pad_multiple = PAD_MULTIPLE if hp.max_length % PAD_MULTIPLE == 0 else None
     best_score, best_state, history = -1.0, None, []
     start = time.perf_counter()
     for epoch in range(1, hp.epochs + 1):
         model.train()
         losses = []
-        order = rng.permutation(len(train))
-        for b in range(0, len(order), hp.batch_size):
-            batch = [train[i] for i in order[b : b + hp.batch_size]]
+        for step, indices in enumerate(length_grouped_batches(lengths, hp.batch_size, rng)):
+            batch = [train[i] for i in indices]
             enc = scorer.tokenizer(
                 [e.text_a for e in batch],
                 [e.text_b for e in batch],
                 truncation=True,
                 max_length=hp.max_length,
                 padding=True,
+                pad_to_multiple_of=pad_multiple,
                 return_tensors="pt",
             ).to(device)
             logits = model(**enc).logits
@@ -116,6 +137,8 @@ def fine_tune(
             scheduler.step()
             optimizer.zero_grad(set_to_none=True)
             losses.append(loss.item())
+            if device == "mps" and step % 50 == 49:
+                torch.mps.empty_cache()  # bound the allocator cache on unified memory
         model.eval()
         scorer.clear_cache()  # weights changed: memoised logits are stale
         metrics = evaluate_examples(scorer, val, task)
@@ -224,35 +247,55 @@ class Trainer:
         return scorer, {"init": model_name, "parameters": scorer.num_parameters, **log}
 
     def verifier(self, tune: bool) -> dict:
-        """Optionally grid-search backbone x learning rate, then train one model per seed."""
+        """Optionally select backbone and learning rate on val, then train one model per seed.
+
+        The search is staged: every backbone in ``model_grid`` is trained at the
+        default learning rate, then the remaining rates of ``lr_grid`` are tried
+        for the best backbone only. Each run is saved, so the selected run is
+        reused as the first seed instead of being retrained.
+        """
         hp, vc = self.cfg.training.verifier, self.cfg.verifier
-        model_name, lr, sweep = vc.model_name, hp.learning_rate, []
+        target = self.cfg.paths.models_dir / vc.finetuned_dir
+        sweep_dir = self.cfg.paths.models_dir / f"{vc.finetuned_dir}_sweep"
+        runs: list[dict] = []
+
+        def run(name: str, rate: float) -> dict:
+            scorer, log = self._verifier_run(name, rate, hp.seeds[0])
+            log["path"] = str(sweep_dir / f"{name.split('/')[-1]}_lr{rate:g}")
+            _save(scorer, Path(log["path"]), log)
+            del scorer
+            if self.factory.device == "mps":
+                torch.mps.empty_cache()
+            runs.append(log)
+            return log
+
         if tune:
             for name in hp.model_grid or (vc.model_name,):
-                for rate in hp.lr_grid or (hp.learning_rate,):
-                    _, log = self._verifier_run(name, rate, hp.seeds[0])
-                    sweep.append(
-                        {k: v for k, v in log.items() if k != "history"}
-                        | {"history": log["history"]}
-                    )
-                    if self.factory.device == "mps":
-                        torch.mps.empty_cache()
-            best = max(sweep, key=lambda s: s["val_score"])
-            model_name, lr = best["init"], best["learning_rate"]
-            _write_log(
-                self.cfg,
-                "verifier_sweep",
-                {"runs": sweep, "best": {"model": model_name, "learning_rate": lr}},
-            )
-        seeds = []
-        for seed in hp.seeds:
-            scorer, log = self._verifier_run(model_name, lr, seed)
-            suffix = "" if seed == hp.seeds[0] else f"_seed{seed}"
-            _save(scorer, self.cfg.paths.models_dir / f"{vc.finetuned_dir}{suffix}", log)
+                run(name, hp.learning_rate)
+            backbone = max(runs, key=lambda r: r["val_score"])["init"]
+            for rate in hp.lr_grid:
+                if rate != hp.learning_rate:
+                    run(backbone, rate)
+        else:
+            run(vc.model_name, hp.learning_rate)
+        best = max(runs, key=lambda r: r["val_score"])
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(best["path"], target)
+        _write_log(
+            self.cfg,
+            "verifier_sweep",
+            {"runs": runs, "best": {"model": best["init"], "learning_rate": best["learning_rate"]}},
+        )
+        seeds = [best]
+        for seed in hp.seeds[1:]:
+            scorer, log = self._verifier_run(best["init"], best["learning_rate"], seed)
+            _save(scorer, self.cfg.paths.models_dir / f"{vc.finetuned_dir}_seed{seed}", log)
+            del scorer
             seeds.append(log)
         payload = {
-            "model": model_name,
-            "learning_rate": lr,
+            "model": best["init"],
+            "learning_rate": best["learning_rate"],
             "seeds": seeds,
             "val_score_mean": float(np.mean([s["val_score"] for s in seeds])),
             "val_score_std": float(np.std([s["val_score"] for s in seeds])),
