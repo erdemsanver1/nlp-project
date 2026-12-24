@@ -17,7 +17,11 @@ COPY requirements.txt .
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0 \
  && pip install -r requirements.txt
 
-COPY . .
+# Unprivileged runtime user; copying with --chown avoids a second copy of
+# every file that a later `chown -R` layer would create.
+RUN useradd --create-home --uid 1000 appuser && chown appuser:appuser /app
+COPY --chown=appuser:appuser . .
+USER appuser
 
 # Bake data, pretrained weights and the dense index into the image so that the
 # container starts without network access. Fine-tuned models under
@@ -31,9 +35,6 @@ RUN python data/scripts/download_scifact.py \
 
 ENV HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1
-
-RUN useradd --create-home --uid 1000 appuser && chown -R appuser:appuser /app
-USER appuser
 
 EXPOSE 8501
 HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
