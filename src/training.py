@@ -130,9 +130,9 @@ def fine_tune(
             ).to(device)
             if hp.checkpoint_above_tokens is not None:  # bound activation memory of long batches
                 if enc["input_ids"].numel() > hp.checkpoint_above_tokens:
-                    model.gradient_checkpointing_enable({"use_reentrant": False})
+                    model.activation_checkpointing_enable({"use_reentrant": False})
                 else:
-                    model.gradient_checkpointing_disable()
+                    model.activation_checkpointing_disable()
             logits = model(**enc).logits
             if task == "binary":
                 target = torch.tensor([float(e.label) for e in batch], device=device)
@@ -159,7 +159,7 @@ def fine_tune(
             best_score = metrics["score"]
             best_state = {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()}
     if hp.checkpoint_above_tokens is not None:
-        model.gradient_checkpointing_disable()
+        model.activation_checkpointing_disable()
     model.load_state_dict(best_state)
     scorer.clear_cache()
     best = max(history, key=lambda h: h["score"])
