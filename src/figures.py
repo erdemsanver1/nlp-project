@@ -77,8 +77,9 @@ def tuning_curves(metrics: dict, out: Path) -> None:
     left.annotate(
         f"selected: {best['fusion']}"
         + (f", alpha={best['alpha']}" if best["fusion"] == "linear" else ""),
-        xy=(0.02, 0.05),
+        xy=(0.02, 0.95),
         xycoords="axes fraction",
+        va="top",
         color=MUTED,
     )
     left.set_xlabel("alpha (weight of dense score)")
@@ -99,7 +100,7 @@ def tuning_curves(metrics: dict, out: Path) -> None:
     right.set_xlabel("verdict threshold")
     right.set_ylabel("abstract label-only F1 (val)")
     right.set_title("Verified abstracts per claim")
-    right.legend(frameon=False, loc="lower left")
+    right.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0))
     fig.tight_layout()
     fig.savefig(out)
     plt.close(fig)
@@ -164,7 +165,7 @@ def training_curves(metrics: dict, out: Path) -> None:
     ax.set_xticks(sorted({h["epoch"] for r in runs for h in r["history"]}))
     ax.set_xlabel("epoch")
     ax.set_ylabel("macro-F1 (val pairs)")
-    ax.legend(frameon=False, loc="lower right")
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0))
     fig.savefig(out)
     plt.close(fig)
 

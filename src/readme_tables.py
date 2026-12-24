@@ -35,6 +35,10 @@ METRICS = (
 )
 
 
+def _p(p: float) -> str:
+    return "<0.001" if p < 0.001 else f"{p:.3f}"
+
+
 def _pct(x: float) -> str:
     return f"{100 * x:.1f}"
 
@@ -98,10 +102,10 @@ def significance_section(m: dict) -> str:
             [
                 name,
                 f"{100 * b['diff']:+.1f} [{100 * b['ci_low']:+.1f}, {100 * b['ci_high']:+.1f}]",
-                f"{b['p_holm']:.4f}",
+                _p(b["p_holm"]),
                 f"{100 * c['diff']:+.1f}",
-                f"{c['p_holm']:.4f}",
-                f"{mc['a_only']} / {mc['b_only']}, p={mc['p_value']:.2g}",
+                _p(c["p_holm"]),
+                f"{mc['a_only']} / {mc['b_only']}, p={_p(mc['p_value'])}",
             ]
         )
     return _md(
@@ -125,7 +129,7 @@ def ablation_section(m: dict) -> str:
     for key, name in ROWS_ABLATION:
         s, sig = m["systems"][key]["test"], m["significance"][key]["bootstrap"]
         cells = [f"{_pct(s[c])} ({100 * (s[c] - adv[c]):+.1f})" for c in cols]
-        rows.append([name] + cells + [f"{sig['abstract_label_f1']['p_holm']:.4f}"])
+        rows.append([name] + cells + [_p(sig["abstract_label_f1"]["p_holm"])])
     return _md(
         [
             "variant",
@@ -272,8 +276,8 @@ def update_readme(path: Path, sections: dict[str, str]) -> None:
     """
     text = path.read_text(encoding="utf-8")
     for name, body in sections.items():
-        pattern = re.compile(rf"(<!-- BEGIN:{name} -->\n).*?(\n<!-- END:{name} -->)", re.S)
+        pattern = re.compile(rf"(<!-- BEGIN:{name} -->\n)(?:.*?\n)?(<!-- END:{name} -->)", re.S)
         if not pattern.search(text):
             raise ValueError(f"README marker for section {name!r} not found")
-        text = pattern.sub(lambda match, b=body: match.group(1) + b + match.group(2), text)
+        text = pattern.sub(lambda match, b=body: match.group(1) + b + "\n" + match.group(2), text)
     path.write_text(text, encoding="utf-8")

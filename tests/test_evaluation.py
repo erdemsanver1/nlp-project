@@ -187,3 +187,20 @@ def test_update_readme_replaces_only_marked_blocks(tmp_path) -> None:
     )
     with pytest.raises(ValueError, match="missing"):
         update_readme(readme, {"missing": "x"})
+
+
+def test_update_readme_fills_empty_blocks_idempotently(tmp_path) -> None:
+    from src.readme_tables import update_readme
+
+    readme = tmp_path / "README.md"
+    readme.write_text("<!-- BEGIN:main -->\n<!-- END:main -->\n")
+    update_readme(readme, {"main": "x"})
+    update_readme(readme, {"main": "y"})
+    assert readme.read_text() == "<!-- BEGIN:main -->\ny\n<!-- END:main -->\n"
+
+
+def test_latex_unicode_mapping_and_p_text() -> None:
+    from src.reporting import p_text, tex
+
+    assert tex("211·8 – 5 ± 1 μg") == r"211$\cdot$8 -- 5 $\pm$ 1 $\mu$g"
+    assert p_text(0.0) == "$p<0.001$" and p_text(0.3521) == "$p=0.352$"

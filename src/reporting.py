@@ -56,9 +56,42 @@ _LATEX_SPECIAL = {
 }
 
 
+_UNICODE = {
+    "\u00b7": r"$\cdot$",
+    "\u2013": "--",
+    "\u2014": "---",
+    "\u2212": "$-$",
+    "\u00b1": r"$\pm$",
+    "\u00d7": r"$\times$",
+    "\u2264": r"$\leq$",
+    "\u2265": r"$\geq$",
+    "\u00b5": r"$\mu$",
+    "\u03bc": r"$\mu$",
+    "\u03b1": r"$\alpha$",
+    "\u03b2": r"$\beta$",
+    "\u03b3": r"$\gamma$",
+    "\u03ba": r"$\kappa$",
+    "\u00b0": r"$^{\circ}$",
+    "\u2018": "`",
+    "\u2019": "'",
+    "\u201c": "``",
+    "\u201d": "''",
+}
+
+
 def tex(text: object) -> str:
-    """Escape LaTeX special characters."""
-    return "".join(_LATEX_SPECIAL.get(ch, ch) for ch in str(text))
+    """Escape LaTeX special characters and map common scientific Unicode symbols."""
+    return "".join(_LATEX_SPECIAL.get(ch, _UNICODE.get(ch, ch)) for ch in str(text))
+
+
+def p_text(p: float) -> str:
+    """Inline p-value for captions, e.g. ``$p<0.001$`` or ``$p=0.352$``."""
+    return "$p<0.001$" if p < 0.001 else f"$p={p:.3f}$"
+
+
+def fmt_p(p: float) -> str:
+    """p-value for print; bootstrap resolution makes values below 0.001 indistinguishable."""
+    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
 
 
 def pct(value: float | None, digits: int = 1) -> str:
@@ -74,12 +107,15 @@ def _table(
     label: str,
     size: str = "\\small",
     star: bool = False,
+    fit: bool = False,
 ) -> str:
+    """booktabs table; ``fit`` scales a wide tabular down to the line width."""
     env = "table*" if star else "table"
     lines = [
-        f"\\begin{{{env}}}[t]",
+        f"\\begin{{{env}}}[!htbp]",
         "\\centering",
         size,
+        "\\resizebox{\\linewidth}{!}{%" if fit else "",
         f"\\begin{{tabular}}{{{spec}}}",
         "\\toprule",
         " & ".join(header) + " \\\\",
@@ -88,7 +124,7 @@ def _table(
     lines += [" & ".join(r) + " \\\\" if r != ["MIDRULE"] else "\\midrule" for r in rows]
     lines += [
         "\\bottomrule",
-        "\\end{tabular}",
+        "\\end{tabular}" + ("}" if fit else ""),
         f"\\caption{{{caption}}}",
         f"\\label{{{label}}}",
         f"\\end{{{env}}}",
@@ -152,6 +188,7 @@ def main_table(m: dict) -> str:
         f"confidence intervals ({n_boot} claim resamples).",
         "tab:main",
         star=True,
+        fit=True,
     )
 
 
@@ -197,8 +234,8 @@ def significance_table(m: dict) -> str:
                     label,
                     f"{100 * b['diff']:+.1f}",
                     f"[{100 * b['ci_low']:+.1f}, {100 * b['ci_high']:+.1f}]",
-                    f"{b['p_value']:.4f}",
-                    f"{b['p_holm']:.4f}",
+                    fmt_p(b["p_value"]),
+                    fmt_p(b["p_holm"]),
                 ]
             )
         mc = sig["mcnemar_claim_label"]
@@ -208,7 +245,7 @@ def significance_table(m: dict) -> str:
                 "McNemar (claim label)",
                 f"{mc['a_only']} vs {mc['b_only']}",
                 "",
-                f"{mc['p_value']:.2g}",
+                fmt_p(mc["p_value"]),
                 "",
             ]
         )
@@ -237,7 +274,7 @@ def retrieval_table(m: dict) -> str:
     rs = m["retrieval_significance"]
     note = "; ".join(
         f"{label}: $\\Delta$nDCG@10 {100 * rs[k]['ndcg@10']['diff']:+.1f} "
-        f"($p={rs[k]['ndcg@10']['p_value']:.3f}$)"
+        f"({p_text(rs[k]['ndcg@10']['p_value'])})"
         for k, label in (
             ("hybrid_vs_bm25_first_stage", "hybrid vs BM25"),
             ("hybrid_vs_dense_first_stage", "hybrid vs dense"),
@@ -319,6 +356,7 @@ def tuning_table(m: dict) -> str:
         "label-only F1 for the decision rule (x100).",
         "tab:tuning",
         star=True,
+        fit=True,
     )
 
 
@@ -458,7 +496,7 @@ def error_tables(e: dict) -> tuple[str, str, str]:
         ["Category", "n", "Share", "Definition (first failing stage)"],
         cat_rows,
         f"Error taxonomy of the advanced system on test (unit: claim--abstract pair, "
-        f"{e['verified_docs_per_claim']} abstracts verified per claim).",
+        f"{e['verified_docs_per_claim']} abstract(s) verified per claim).",
         "tab:errors",
         star=True,
     )
@@ -471,7 +509,7 @@ def error_tables(e: dict) -> tuple[str, str, str]:
                 f"{100 * v['miss_rate_with']:.1f}",
                 f"{100 * v['miss_rate_without']:.1f}",
                 f"{v['odds_ratio']:.2f}",
-                f"{v['p_value']:.3f}",
+                fmt_p(v["p_value"]),
             ]
         )
     tags = _table(
@@ -503,11 +541,14 @@ def error_tables(e: dict) -> tuple[str, str, str]:
                 ]
             )
     examples = _table(
-        "p{1.6cm}p{4.2cm}p{1.1cm}p{8.2cm}",
+        "".join(
+            f">{{\\raggedright\\arraybackslash}}p{{{w}}}"
+            for w in ("1.7cm", "4.0cm", "1.4cm", "7.2cm")
+        ),
         [
             "Category",
             "Claim",
-            "Gold/pred",
+            "Gold / pred",
             "Evidence (gold rationale, or selected sentences for false positives)",
         ],
         ex_rows,
