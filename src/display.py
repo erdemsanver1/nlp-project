@@ -94,6 +94,26 @@ def batch_rows(
     return rows
 
 
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_safe(rows: Sequence[dict[str, object]]) -> list[dict[str, object]]:
+    """Copy of ``rows`` safe to open in a spreadsheet.
+
+    Text cells starting (after leading spaces) with a formula character get a
+    leading single quote, so uploaded claims cannot run as spreadsheet formulas.
+    """
+    safe = []
+    for row in rows:
+        clean = {}
+        for key, value in row.items():
+            if isinstance(value, str) and value.lstrip(" ").startswith(_FORMULA_PREFIXES):
+                value = "'" + value
+            clean[key] = value
+        safe.append(clean)
+    return safe
+
+
 def example_claims(claims: Sequence[Claim], per_label: int = 2) -> dict[str, str]:
     """Deterministic test-set examples per gold label, keyed by a display string."""
     examples: dict[str, str] = {}

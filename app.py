@@ -16,6 +16,7 @@ from src.config import ExperimentConfig, load_config
 from src.display import (
     LABEL_NAMES,
     batch_rows,
+    csv_safe,
     example_claims,
     headline_metrics,
     highlight_abstract,
@@ -192,13 +193,13 @@ def batch_tab(pipeline: FactVerificationPipeline) -> None:
         start = time.perf_counter()
         preds = pipeline.predict_many(valid)
         elapsed = time.perf_counter() - start
-    table = pd.DataFrame(batch_rows(valid, preds))
+    rows = batch_rows(valid, preds)
+    table = pd.DataFrame(rows)
     per_claim = 1000 * elapsed / len(valid)
     st.success(f"Verified {len(valid)} claims in {elapsed:.1f} s ({per_claim:.0f} ms/claim).")
     st.dataframe(table, hide_index=True, width="stretch")
-    st.download_button(
-        "Download results (CSV)", table.to_csv(index=False), "verdicts.csv", "text/csv"
-    )
+    export = pd.DataFrame(csv_safe(rows)).to_csv(index=False)
+    st.download_button("Download results (CSV)", export, "verdicts.csv", "text/csv")
 
 
 def about_tab() -> None:

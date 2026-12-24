@@ -11,7 +11,7 @@ from streamlit.testing.v1 import AppTest
 
 from models.baseline import TfidfVerifier
 from src.components import TFIDF_VERIFIER_FILE
-from src.display import batch_rows, example_claims, highlight_abstract, score_rows
+from src.display import batch_rows, csv_safe, example_claims, highlight_abstract, score_rows
 from src.inference import DocumentPrediction
 from src.preprocessing import LABELS, Claim, Document
 
@@ -109,3 +109,14 @@ def test_example_claims_and_batch_rows(toy_claims: list[Claim]) -> None:
     examples = example_claims(toy_claims, per_label=1)
     assert len(examples) == 3 and all(k.startswith("[gold: ") for k in examples)
     assert batch_rows([], []) == []
+
+
+def test_csv_safe_neutralises_formula_cells() -> None:
+    rows = [
+        {"claim": '=HYPERLINK("http://x")', "verdict": "Supported", "n": 3},
+        {"claim": "  +1 attack", "verdict": "-", "n": -1},
+    ]
+    safe = csv_safe(rows)
+    assert safe[0]["claim"].startswith("'=") and safe[1]["claim"].startswith("'  +")
+    assert safe[1]["verdict"] == "'-" and safe[1]["n"] == -1  # numbers untouched
+    assert rows[0]["claim"].startswith("=")  # input not mutated
