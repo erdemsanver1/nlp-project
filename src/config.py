@@ -131,6 +131,7 @@ class FineTuneConfig(_Section):
     max_length: int = Field(384, gt=0)
     grad_clip: float = Field(1.0, gt=0.0)
     freeze_embeddings: bool = False
+    checkpoint_above_tokens: int | None = Field(None, gt=0)
     lr_grid: tuple[float, ...] = ()
     model_grid: tuple[str, ...] = ()
     seeds: tuple[int, ...] = (42,)

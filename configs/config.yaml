@@ -69,6 +69,7 @@ training:
     max_length: 384
     grad_clip: 1.0
     freeze_embeddings: true   # 98M of DeBERTa-v3-small's 142M weights; fits 16 GB unified memory
+    checkpoint_above_tokens: 2560  # recompute activations only for batches above 16 x 160 tokens
     lr_grid: [1.0e-5, 2.0e-5, 3.0e-5]
     model_grid: [cross-encoder/nli-deberta-v3-xsmall, cross-encoder/nli-deberta-v3-small]
     seeds: [42, 43, 44]
