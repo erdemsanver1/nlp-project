@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class _Section(BaseModel):
@@ -117,7 +117,6 @@ class AggregationConfig(_Section):
     docs_per_claim: int = Field(3, gt=0)
     doc_threshold: float = Field(0.5, ge=0.0, le=1.0)
     method: Literal["weighted", "max", "top1"] = "weighted"
-    claim_threshold: float = Field(0.5, ge=0.0, le=1.0)
     temperature: float = Field(1.0, gt=0.0)
 
 
@@ -167,6 +166,16 @@ class ExperimentConfig(_Section):
     verifier: VerifierConfig = VerifierConfig()
     aggregation: AggregationConfig = AggregationConfig()
     training: TrainingConfig = TrainingConfig()
+
+    @model_validator(mode="after")
+    def _check_depths(self) -> ExperimentConfig:
+        """Every abstract passed to the verifier must have been scored by each earlier stage."""
+        depth = self.reranker.depth if self.reranker.enabled else self.retrieval.candidates
+        if self.reranker.enabled and depth > self.retrieval.candidates:
+            raise ValueError("reranker.depth must not exceed retrieval.candidates")
+        if self.aggregation.docs_per_claim > depth:
+            raise ValueError("aggregation.docs_per_claim must not exceed the reranking depth")
+        return self
 
     def with_overrides(self, overrides: dict[str, Any]) -> ExperimentConfig:
         """Return a copy with dotted-path overrides applied, e.g. ``{"reranker.enabled": False}``.

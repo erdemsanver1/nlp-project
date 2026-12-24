@@ -35,7 +35,6 @@ aggregation:
   docs_per_claim: 3
   doc_threshold: 0.5
   method: weighted
-  claim_threshold: 0.5
   temperature: 1.0
 
 training:
