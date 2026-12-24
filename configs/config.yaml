@@ -1,0 +1,87 @@
+# Advanced system: hybrid retrieval -> cross-encoder reranking ->
+# fine-tuned rationale selector -> fine-tuned NLI verifier -> aggregation.
+name: advanced
+seed: 42
+device: auto            # auto | cpu | mps | cuda
+
+paths:
+  raw_dir: data/raw/scifact
+  processed_dir: data/processed
+  artifacts_dir: artifacts
+
+data:
+  val_fraction: 0.2     # held-out share of the official train claims (tuning only)
+
+retrieval:
+  method: hybrid        # bm25 | dense | hybrid
+  candidates: 50
+  bm25:
+    k1: 1.2
+    b: 0.75
+  dense:
+    model_name: BAAI/bge-small-en-v1.5
+    query_prefix: "Represent this sentence for searching relevant passages: "
+    batch_size: 64
+    fallback_dim: 256
+  hybrid:
+    fusion: linear      # linear | rrf
+    alpha: 0.5          # weight of the dense score in linear fusion
+    rrf_k: 60
+
+reranker:
+  enabled: true
+  model_name: cross-encoder/ms-marco-MiniLM-L-6-v2
+  depth: 20
+  weight: 1.0           # 1.0 = pure cross-encoder score, 0.0 = first-stage score
+  batch_size: 64
+  max_length: 512
+
+rationale:
+  method: trained       # trained | zero_shot | tfidf | all
+  model_name: cross-encoder/ms-marco-MiniLM-L-6-v2
+  finetuned_dir: rationale_selector
+  threshold: 0.5
+  max_sentences: 3
+  batch_size: 128
+  max_length: 256
+
+verifier:
+  method: nli           # nli | tfidf
+  model_name: cross-encoder/nli-deberta-v3-small
+  finetuned_dir: verifier
+  max_length: 384
+  batch_size: 32
+
+aggregation:
+  docs_per_claim: 3
+  doc_threshold: 0.5
+  method: weighted      # weighted | max | top1
+  claim_threshold: 0.5
+  temperature: 1.0
+
+training:
+  nei_negatives_per_claim: 2
+  verifier:
+    learning_rate: 2.0e-5
+    epochs: 3
+    batch_size: 16
+    warmup_ratio: 0.1
+    weight_decay: 0.01
+    max_length: 384
+    grad_clip: 1.0
+    lr_grid: [1.0e-5, 2.0e-5, 3.0e-5]
+    model_grid: [cross-encoder/nli-deberta-v3-xsmall, cross-encoder/nli-deberta-v3-small]
+    seeds: [42, 43, 44]
+  rationale:
+    learning_rate: 2.0e-5
+    epochs: 2
+    batch_size: 32
+    warmup_ratio: 0.1
+    weight_decay: 0.01
+    max_length: 256
+    grad_clip: 1.0
+    seeds: [42]
+  tfidf:
+    C: 1.0
+    C_grid: [0.1, 1.0, 10.0]
+    max_features: 50000
