@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
-from src.preprocessing import Claim, Document, parse_claim
+from models.baseline import TfidfVerifier
+from src.components import TFIDF_VERIFIER_FILE, ComponentFactory
+from src.config import ExperimentConfig
+from src.preprocessing import LABELS, Claim, Document, parse_claim
 
 TOY_DOCS = [
     Document(
@@ -136,3 +141,46 @@ def tiny_nli_scorer():
 def tiny_binary_scorer():
     """Tiny single-logit scorer (reranker / rationale selector shape)."""
     return make_tiny_scorer(1)
+
+
+MISSING = "/nonexistent/model"  # forces every pretrained component onto its fallback
+
+
+def offline_config(**overrides: object) -> ExperimentConfig:
+    """Config whose pretrained model names do not exist, so every stage uses its fallback."""
+    base = {
+        "device": "cpu",
+        "retrieval.method": "hybrid",
+        "retrieval.candidates": 4,
+        "reranker.enabled": True,
+        "reranker.depth": 4,
+        "aggregation.docs_per_claim": 2,
+        "aggregation.doc_threshold": 0.4,
+    }
+    cfg = ExperimentConfig().with_overrides(base | overrides)
+    data = cfg.model_dump()
+    data["retrieval"]["dense"]["model_name"] = MISSING
+    data["retrieval"]["dense"]["fallback_dim"] = 3
+    data["reranker"]["model_name"] = MISSING
+    data["rationale"]["model_name"] = MISSING
+    data["verifier"]["model_name"] = MISSING
+    return ExperimentConfig.model_validate(data)
+
+
+@pytest.fixture()
+def offline_factory(toy_docs: list[Document], tmp_path: Path) -> ComponentFactory:
+    """Factory over the toy corpus with a small TF-IDF verifier as the only trained model."""
+    claims = [
+        "aspirin lowers heart attack risk",
+        "vitamin d prevents fractures",
+        "exercise causes insomnia",
+    ] * 3
+    evidence = [
+        "daily aspirin reduced the risk of myocardial infarction",
+        "supplementation did not reduce the incidence of fractures",
+        "obese mice harbour a distinct gut microbiota",
+    ] * 3
+    TfidfVerifier(C=10.0, max_features=500).fit(claims, evidence, list(LABELS) * 3).save(
+        tmp_path / "models" / TFIDF_VERIFIER_FILE
+    )
+    return ComponentFactory(toy_docs, "cpu", tmp_path / "models", tmp_path / "index")

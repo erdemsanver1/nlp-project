@@ -157,8 +157,13 @@ class FactVerificationPipeline:
         with timed(lat, "retrieval"):
             comps = self.retriever.score_batch(claims)
             first = comps["first_stage"]
+            # A retriever may exclude abstracts by giving them a non-finite score.
             cands = [
-                [(int(i), float(row[i])) for i in top_k_indices(row, self.candidates)]
+                [
+                    (int(i), float(row[i]))
+                    for i in top_k_indices(row, self.candidates)
+                    if np.isfinite(row[i])
+                ]
                 for row in first
             ]
         with timed(lat, "rerank"):

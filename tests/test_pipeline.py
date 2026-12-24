@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import numpy as np
 import pytest
+from conftest import offline_config as _offline_config
 
-from models.baseline import TfidfVerifier
-from src.components import TFIDF_VERIFIER_FILE, ComponentFactory
-from src.config import ExperimentConfig
+from src.components import ComponentFactory
 from src.inference import (
     ClaimPrediction,
     InvalidClaimError,
@@ -18,47 +15,7 @@ from src.inference import (
     relabel,
     validate_claim,
 )
-from src.preprocessing import LABELS, Document
-
-MISSING = "/nonexistent/model"  # forces every pretrained component onto its fallback
-
-
-def _offline_config(**overrides: object) -> ExperimentConfig:
-    base = {
-        "device": "cpu",
-        "retrieval.method": "hybrid",
-        "retrieval.candidates": 4,
-        "reranker.enabled": True,
-        "reranker.depth": 4,
-        "aggregation.docs_per_claim": 2,
-        "aggregation.doc_threshold": 0.4,
-    }
-    cfg = ExperimentConfig().with_overrides(base | overrides)
-    data = cfg.model_dump()
-    data["retrieval"]["dense"]["model_name"] = MISSING
-    data["retrieval"]["dense"]["fallback_dim"] = 3
-    data["reranker"]["model_name"] = MISSING
-    data["rationale"]["model_name"] = MISSING
-    data["verifier"]["model_name"] = MISSING
-    return ExperimentConfig.model_validate(data)
-
-
-@pytest.fixture()
-def offline_factory(toy_docs: list[Document], tmp_path: Path) -> ComponentFactory:
-    claims = [
-        "aspirin lowers heart attack risk",
-        "vitamin d prevents fractures",
-        "exercise causes insomnia",
-    ] * 3
-    evidence = [
-        "daily aspirin reduced the risk of myocardial infarction",
-        "supplementation did not reduce the incidence of fractures",
-        "obese mice harbour a distinct gut microbiota",
-    ] * 3
-    TfidfVerifier(C=10.0, max_features=500).fit(claims, evidence, list(LABELS) * 3).save(
-        tmp_path / "models" / TFIDF_VERIFIER_FILE
-    )
-    return ComponentFactory(toy_docs, "cpu", tmp_path / "models", tmp_path / "index")
+from src.preprocessing import LABELS
 
 
 def test_pipeline_runs_end_to_end_with_fallbacks(offline_factory: ComponentFactory) -> None:
