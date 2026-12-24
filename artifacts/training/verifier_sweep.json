@@ -1,0 +1,152 @@
+{
+  "runs": [
+    {
+      "init": "cross-encoder/nli-deberta-v3-xsmall",
+      "parameters": 70831107,
+      "learning_rate": 2e-05,
+      "seed": 42,
+      "best_epoch": 3,
+      "val_score": 0.7253133747109649,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8128847654822261,
+          "macro_f1": 0.6971725349839405,
+          "accuracy": 0.7168674698795181,
+          "score": 0.6971725349839405
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.48663515147081643,
+          "macro_f1": 0.7123561064187781,
+          "accuracy": 0.7304216867469879,
+          "score": 0.7123561064187781
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.3709756246183154,
+          "macro_f1": 0.7253133747109649,
+          "accuracy": 0.7394578313253012,
+          "score": 0.7253133747109649
+        }
+      ],
+      "train_seconds": 667.9,
+      "trainable_parameters": 21640707,
+      "n_train": 2743,
+      "n_val": 664,
+      "path": "artifacts/models/verifier_sweep/nli-deberta-v3-xsmall_lr2e-05"
+    },
+    {
+      "init": "cross-encoder/nli-deberta-v3-small",
+      "parameters": 141897219,
+      "learning_rate": 2e-05,
+      "seed": 42,
+      "best_epoch": 2,
+      "val_score": 0.6991918168404222,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8572542745360109,
+          "macro_f1": 0.6643300737010622,
+          "accuracy": 0.697289156626506,
+          "score": 0.6643300737010622
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.4142302319104242,
+          "macro_f1": 0.6991918168404222,
+          "accuracy": 0.7274096385542169,
+          "score": 0.6991918168404222
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.2555058847701307,
+          "macro_f1": 0.684468789069692,
+          "accuracy": 0.7183734939759037,
+          "score": 0.684468789069692
+        }
+      ],
+      "train_seconds": 674.8,
+      "trainable_parameters": 43516419,
+      "n_train": 2743,
+      "n_val": 664,
+      "path": "artifacts/models/verifier_sweep/nli-deberta-v3-small_lr2e-05"
+    },
+    {
+      "init": "cross-encoder/nli-deberta-v3-xsmall",
+      "parameters": 70831107,
+      "learning_rate": 1e-05,
+      "seed": 42,
+      "best_epoch": 2,
+      "val_score": 0.7003782522609772,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8924759510298108,
+          "macro_f1": 0.6753830376841393,
+          "accuracy": 0.7033132530120482,
+          "score": 0.6753830376841393
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.6064857214169447,
+          "macro_f1": 0.7003782522609772,
+          "accuracy": 0.7228915662650602,
+          "score": 0.7003782522609772
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.5257580594787764,
+          "macro_f1": 0.697620067080568,
+          "accuracy": 0.7183734939759037,
+          "score": 0.697620067080568
+        }
+      ],
+      "train_seconds": 478.7,
+      "trainable_parameters": 21640707,
+      "n_train": 2743,
+      "n_val": 664,
+      "path": "artifacts/models/verifier_sweep/nli-deberta-v3-xsmall_lr1e-05"
+    },
+    {
+      "init": "cross-encoder/nli-deberta-v3-xsmall",
+      "parameters": 70831107,
+      "learning_rate": 3e-05,
+      "seed": 42,
+      "best_epoch": 2,
+      "val_score": 0.7173227249104507,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.7764827144700427,
+          "macro_f1": 0.7137677293139477,
+          "accuracy": 0.7349397590361446,
+          "score": 0.7137677293139477
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.42079106679316175,
+          "macro_f1": 0.7173227249104507,
+          "accuracy": 0.7349397590361446,
+          "score": 0.7173227249104507
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.28615173084531415,
+          "macro_f1": 0.7172564379143148,
+          "accuracy": 0.7364457831325302,
+          "score": 0.7172564379143148
+        }
+      ],
+      "train_seconds": 491.2,
+      "trainable_parameters": 21640707,
+      "n_train": 2743,
+      "n_val": 664,
+      "path": "artifacts/models/verifier_sweep/nli-deberta-v3-xsmall_lr3e-05"
+    }
+  ],
+  "best": {
+    "model": "cross-encoder/nli-deberta-v3-xsmall",
+    "learning_rate": 2e-05
+  }
+}

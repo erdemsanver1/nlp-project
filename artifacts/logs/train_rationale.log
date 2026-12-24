@@ -1,0 +1,17 @@
+2026-12-24 17:21:59,394 INFO src.training: training rationale
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 5073.46it/s]
+2026-12-24 17:23:24,854 INFO src.training: binary epoch 1 loss 0.3306 val 0.5333
+2026-12-24 17:24:50,678 INFO src.training: binary epoch 2 loss 0.2153 val 0.5706
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.40it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.40it/s]
+{
+  "rationale": {
+    "init": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "learning_rate": 2e-05,
+    "seed": 42,
+    "best_epoch": 2,
+    "val_score": 0.5706051873198847,
+    "train_seconds": 168.4,
+    "n_train": 6753,
+    "n_val": 1673
+  }
+}

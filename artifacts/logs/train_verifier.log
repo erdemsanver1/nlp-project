@@ -1,0 +1,113 @@
+2026-12-24 17:34:41,336 INFO src.training: training verifier
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 8003.19it/s]
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+2026-12-24 17:38:42,221 INFO src.training: nli epoch 1 loss 0.8129 val 0.6972
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 17:42:44,210 INFO src.training: nli epoch 2 loss 0.4866 val 0.7124
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 17:45:52,440 INFO src.training: nli epoch 3 loss 0.3710 val 0.7253
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  6.03it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  6.02it/s]
+Loading weights:   0%|          | 0/106 [00:00<?, ?it/s]Loading weights: 100%|██████████| 106/106 [00:00<00:00, 7073.25it/s]
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 17:49:44,181 INFO src.training: nli epoch 1 loss 0.8573 val 0.6643
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 17:53:32,087 INFO src.training: nli epoch 2 loss 0.4142 val 0.6992
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 17:57:10,236 INFO src.training: nli epoch 3 loss 0.2555 val 0.6845
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.07it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.07it/s]
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 7577.45it/s]
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 17:59:50,805 INFO src.training: nli epoch 1 loss 0.8925 val 0.6754
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:02:32,753 INFO src.training: nli epoch 2 loss 0.6065 val 0.7004
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:05:12,175 INFO src.training: nli epoch 3 loss 0.5258 val 0.6976
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.88it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.86it/s]
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 7583.48it/s]
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:07:52,225 INFO src.training: nli epoch 1 loss 0.7765 val 0.7138
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:10:47,816 INFO src.training: nli epoch 2 loss 0.4208 val 0.7173
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:13:26,031 INFO src.training: nli epoch 3 loss 0.2862 val 0.7173
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.12it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.11it/s]
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 7937.13it/s]
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:16:06,672 INFO src.training: nli epoch 1 loss 0.8190 val 0.6988
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+2026-12-24 18:18:43,073 INFO src.training: nli epoch 2 loss 0.4720 val 0.7149
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:21:21,809 INFO src.training: nli epoch 3 loss 0.3591 val 0.7212
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.55it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.55it/s]
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 7792.09it/s]
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:24:02,263 INFO src.training: nli epoch 1 loss 0.8362 val 0.7015
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:26:43,140 INFO src.training: nli epoch 2 loss 0.4921 val 0.7254
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+2026-12-24 18:29:21,199 INFO src.training: nli epoch 3 loss 0.3788 val 0.7263
+/Users/erdemsanver/Desktop/nlp-project/.venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3292: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.21it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.19it/s]
+{
+  "verifier": {
+    "model": "cross-encoder/nli-deberta-v3-xsmall",
+    "learning_rate": 2e-05,
+    "val_score_mean": 0.7242557426415726,
+    "val_score_std": 0.0022250470392490888
+  }
+}

@@ -47,7 +47,7 @@ rationale:
 
 verifier:
   method: nli           # nli | tfidf
-  model_name: cross-encoder/nli-deberta-v3-small
+  model_name: cross-encoder/nli-deberta-v3-xsmall   # backbone selected on val (artifacts/training/verifier_sweep.json)
   finetuned_dir: verifier
   max_length: 384
   batch_size: 32

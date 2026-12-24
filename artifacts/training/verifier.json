@@ -1,0 +1,114 @@
+{
+  "model": "cross-encoder/nli-deberta-v3-xsmall",
+  "learning_rate": 2e-05,
+  "seeds": [
+    {
+      "init": "cross-encoder/nli-deberta-v3-xsmall",
+      "parameters": 70831107,
+      "learning_rate": 2e-05,
+      "seed": 42,
+      "best_epoch": 3,
+      "val_score": 0.7253133747109649,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8128847654822261,
+          "macro_f1": 0.6971725349839405,
+          "accuracy": 0.7168674698795181,
+          "score": 0.6971725349839405
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.48663515147081643,
+          "macro_f1": 0.7123561064187781,
+          "accuracy": 0.7304216867469879,
+          "score": 0.7123561064187781
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.3709756246183154,
+          "macro_f1": 0.7253133747109649,
+          "accuracy": 0.7394578313253012,
+          "score": 0.7253133747109649
+        }
+      ],
+      "train_seconds": 667.9,
+      "trainable_parameters": 21640707,
+      "n_train": 2743,
+      "n_val": 664,
+      "path": "artifacts/models/verifier_sweep/nli-deberta-v3-xsmall_lr2e-05"
+    },
+    {
+      "init": "cross-encoder/nli-deberta-v3-xsmall",
+      "parameters": 70831107,
+      "learning_rate": 2e-05,
+      "seed": 43,
+      "best_epoch": 3,
+      "val_score": 0.7211603506203428,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8189803193821463,
+          "macro_f1": 0.6987514104067474,
+          "accuracy": 0.7168674698795181,
+          "score": 0.6987514104067474
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.471973525403544,
+          "macro_f1": 0.7148654102127442,
+          "accuracy": 0.7349397590361446,
+          "score": 0.7148654102127442
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.35909926391011754,
+          "macro_f1": 0.7211603506203428,
+          "accuracy": 0.7424698795180723,
+          "score": 0.7211603506203428
+        }
+      ],
+      "train_seconds": 473.1,
+      "trainable_parameters": 21640707,
+      "n_train": 2743,
+      "n_val": 664
+    },
+    {
+      "init": "cross-encoder/nli-deberta-v3-xsmall",
+      "parameters": 70831107,
+      "learning_rate": 2e-05,
+      "seed": 44,
+      "best_epoch": 3,
+      "val_score": 0.7262935025934102,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8362308593336926,
+          "macro_f1": 0.7015430324087171,
+          "accuracy": 0.7259036144578314,
+          "score": 0.7015430324087171
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.49212705820452335,
+          "macro_f1": 0.7253801801174072,
+          "accuracy": 0.7424698795180723,
+          "score": 0.7253801801174072
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.3787897865093032,
+          "macro_f1": 0.7262935025934102,
+          "accuracy": 0.7439759036144579,
+          "score": 0.7262935025934102
+        }
+      ],
+      "train_seconds": 476.1,
+      "trainable_parameters": 21640707,
+      "n_train": 2743,
+      "n_val": 664
+    }
+  ],
+  "val_score_mean": 0.7242557426415726,
+  "val_score_std": 0.0022250470392490888
+}
