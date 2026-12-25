@@ -150,10 +150,11 @@ strictly on validation, including top-1 abstract verification in the final decis
 \subsection{Implementation details}
 Dependencies are pinned in \texttt{requirements.txt} (Python 3.11, PyTorch 2.16), and experiments
 run on an Apple M4 laptop (16~GB) with fixed seeds (42, plus 43 and 44 for the seed study), cached
-pair scores, YAML configs, and 81 automated tests under \texttt{tests/}. Fine-tuning takes 57 minutes
+pair scores, YAML configs, and 91 automated tests under \texttt{tests/}. Fine-tuning takes 57 minutes
 in total on the laptop GPU (MPS), and these runs are not bit-for-bit deterministic. The trained
-weights (about 370~MB) are kept outside Git, so \texttt{make all} retrains them before regenerating
-every artifact. A CPU-only \texttt{Dockerfile} serves the Streamlit demo on port 8501 and also runs
+weights (about 370~MB) are kept outside Git: \texttt{make weights} downloads them from the
+project's GitHub release and checks their SHA-256, while \texttt{make all} retrains them before
+regenerating every artifact. A CPU-only \texttt{Dockerfile} serves the Streamlit demo on port 8501 and also runs
 with networking disabled.
 
 \section{Experiments}
