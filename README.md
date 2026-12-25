@@ -376,9 +376,12 @@ the sidebar. In that case the build also retrains the TF-IDF verifier from
 `configs/baseline.yaml`, whose BM25 now uses the tuned b = 0.9, so it can pick a different
 regularisation strength than the evaluated baseline (trained with b = 0.75).
 
-Verified on Apple M4 (Docker 29, linux/arm64; the CPU wheels also exist for x86_64): a cold build
-takes about 9 minutes (5 of them installing dependencies) and yields a 3.67 GB image; the health
-check passes, the container runs as an unprivileged user, and it works without network access:
+Verified from a fresh clone of this repository on Apple M4 (Docker 29, linux/arm64; the CPU wheels
+also exist for x86_64): `docker build --no-cache` took 16.5 minutes (4 installing dependencies,
+3 downloading the release weights, 7 building the dense index; log in
+`artifacts/logs/docker_build.log`) and yields a 3.67 GB image (`docker image ls`). The demo loads
+the fine-tuned selector and verifier and shows the held-out test scores, the health check passes,
+the container runs as an unprivileged user, and it works without network access:
 
 ```bash
 docker run --rm --network none nlp-project \
