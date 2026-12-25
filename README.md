@@ -371,7 +371,9 @@ SciFact, caches the pretrained models and builds the dense index, so the contain
 offline as a non-root user with a health check. Fine-tuned weights in `artifacts/models/` are
 copied into the image when present; otherwise the build downloads them from the GitHub release
 (`make weights`), and if that also fails the demo uses the zero-shot fallbacks and says so in
-the sidebar.
+the sidebar. In that case the build also retrains the TF-IDF verifier from
+`configs/baseline.yaml`, whose BM25 now uses the tuned b = 0.9, so it can pick a different
+regularisation strength than the evaluated baseline (trained with b = 0.75).
 
 Verified on Apple M4 (Docker 29, linux/arm64; the CPU wheels also exist for x86_64): a cold build
 takes about 9 minutes (5 of them installing dependencies) and yields a 3.67 GB image; the health
