@@ -16,6 +16,7 @@ from src.config import ExperimentConfig, load_config
 from src.display import (
     LABEL_NAMES,
     batch_rows,
+    confidence_text,
     csv_safe,
     example_claims,
     headline_metrics,
@@ -111,12 +112,18 @@ def render_prediction(pipeline: FactVerificationPipeline, data: SciFactData, cla
     left, right = st.columns([2, 3])
     with left:
         st.markdown(f"### Verdict &nbsp; {verdict_badge(pred.label)}", unsafe_allow_html=True)
-        st.metric("Confidence", f"{pred.confidence:.1%}")
-        st.bar_chart(
-            pd.DataFrame(probability_rows(pred.probs)).set_index("label"),
-            horizontal=True,
-            height=180,
-        )
+        st.metric("Confidence", confidence_text(pred))
+        if pred.evidence_selected:
+            st.bar_chart(
+                pd.DataFrame(probability_rows(pred.probs)).set_index("label"),
+                horizontal=True,
+                height=180,
+            )
+        else:
+            st.caption(
+                "No sentence passed the rationale selector, so the verifier did not run and "
+                "the verdict defaults to Not enough info."
+            )
     with right:
         st.markdown("**Inference latency (ms)**")
         lat = pred.latency_ms

@@ -73,6 +73,11 @@ def probability_rows(probs: dict[str, float]) -> list[dict[str, object]]:
     ]
 
 
+def confidence_text(pred: ClaimPrediction) -> str:
+    """Confidence for display; "n/a" when no evidence was selected and the verifier never ran."""
+    return f"{pred.confidence:.1%}" if pred.evidence_selected else "n/a"
+
+
 def batch_rows(
     claims: Sequence[str], predictions: Sequence[ClaimPrediction]
 ) -> list[dict[str, object]]:
@@ -85,7 +90,7 @@ def batch_rows(
             {
                 "claim": claim,
                 "verdict": LABEL_NAMES[pred.label],
-                "confidence": round(pred.confidence, 3),
+                "confidence": round(pred.confidence, 3) if pred.evidence_selected else None,
                 "top_abstract_id": top.doc_id if top else None,
                 "top_abstract_title": top.title if top else "",
                 "latency_ms": pred.latency_ms.get("total"),

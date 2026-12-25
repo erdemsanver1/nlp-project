@@ -64,6 +64,14 @@ class ClaimPrediction:
     first_stage_ranking: list[int]
     latency_ms: dict[str, float] = field(default_factory=dict)
 
+    @property
+    def evidence_selected(self) -> bool:
+        """Whether any verified abstract had a rationale sentence, i.e. the verifier ran.
+
+        Without one the verdict is NEI by construction, so its confidence is not a model score.
+        """
+        return any(d.rationale for d in self.documents)
+
     def scifact_output(self) -> dict[int, dict[str, object]]:
         """Abstract-level predictions in the official SciFact format (NEI abstracts omitted)."""
         return {
@@ -288,13 +296,18 @@ def parse_claims_file(
         raise InvalidClaimError("The file is not valid UTF-8 text.") from exc
     suffix = filename.lower().rsplit(".", 1)[-1]
     if suffix == "csv":
-        reader = csv.DictReader(io.StringIO(text))
-        if not reader.fieldnames or "claim" not in reader.fieldnames:
-            raise InvalidClaimError("The CSV file needs a 'claim' column.")
-        claims = [row["claim"] or "" for row in reader]
+        try:
+            reader = csv.DictReader(io.StringIO(text))
+            if not reader.fieldnames or "claim" not in reader.fieldnames:
+                raise InvalidClaimError("The CSV file needs a 'claim' column.")
+            claims = [row["claim"] or "" for row in reader]
+        except csv.Error as exc:  # e.g. a field longer than the csv module's limit
+            raise InvalidClaimError(f"The CSV file could not be parsed ({exc}).") from exc
     elif suffix == "jsonl":
         try:
             claims = [json.loads(line)["claim"] for line in text.splitlines() if line.strip()]
+        except RecursionError as exc:
+            raise InvalidClaimError("A JSONL line is nested too deeply to parse.") from exc
         except (json.JSONDecodeError, KeyError, TypeError) as exc:
             raise InvalidClaimError(
                 "Each JSONL line must be an object with a 'claim' field."

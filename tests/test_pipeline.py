@@ -125,6 +125,23 @@ def test_parse_claims_file_formats_and_errors() -> None:
         ("a.txt", b"\xff\xfe\x00", "UTF-8"),
         ("a.txt", b"\n\n", "does not contain"),
         ("a.txt", b"c\n" * 60, "Too many"),
+        ("a.csv", b"claim\n" + b"x" * 200_000 + b"\n", "could not be parsed"),  # csv.Error
+        ("a.jsonl", b"[" * 100_000 + b"]" * 100_000 + b"\n", "nested too deeply"),
     ]:
         with pytest.raises(InvalidClaimError, match=message):
             parse_claims_file(name, content)
+
+
+def test_no_selected_evidence_shows_no_confidence() -> None:
+    from src.display import batch_rows, confidence_text
+    from src.inference import DocumentPrediction
+
+    nei = {"SUPPORT": 0.0, "CONTRADICT": 0.0, "NEI": 1.0}
+    doc = DocumentPrediction(1, "t", 1, "NEI", nei, [], [0.1], {"final": 1.0})
+    pred = ClaimPrediction("A claim with words.", "NEI", 1.0, nei, [doc], [1], [1])
+    assert not pred.evidence_selected and confidence_text(pred) == "n/a"
+    assert batch_rows([pred.claim], [pred])[0]["confidence"] is None
+    probs = {"SUPPORT": 0.9, "CONTRADICT": 0.05, "NEI": 0.05}
+    support = DocumentPrediction(1, "t", 1, "SUPPORT", probs, [0], [0.9], {"final": 1.0})
+    pred = ClaimPrediction("A claim with words.", "SUPPORT", 0.9, probs, [support], [1], [1])
+    assert pred.evidence_selected and confidence_text(pred) == "90.0%"
