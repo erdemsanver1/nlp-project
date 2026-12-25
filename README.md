@@ -330,8 +330,10 @@ streamlit run app.py          # http://localhost:8501
   input gets a clear error message instead of a prediction.
 - **English only:** the corpus and all models are English, so the app asks for English claims;
   other languages are not rejected but get unreliable verdicts.
-- **System card (sidebar):** model per stage, parameter count, fp32 size, device, load time,
-  fallback warnings and the held-out test scores from `artifacts/metrics.json`.
+- **System card (sidebar):** model per stage, parameter count, fp32 size, device, load time and
+  fallback warnings. The held-out test scores from `artifacts/metrics.json` are shown only when
+  the fine-tuned models and the full corpus are loaded; with any fallback or the offline sample
+  the sidebar says that those scores do not describe the running session.
 
 **Efficiency** (single-claim latency of the advanced system and model sizes):
 
