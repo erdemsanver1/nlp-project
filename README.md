@@ -456,6 +456,12 @@ app (via `streamlit.testing`), including the hidden test scores under fallbacks.
 - **Statistical power:** evaluate on the official SciFact test leaderboard and run k-fold
   cross-validation on train to narrow the confidence intervals.
 
+## Use of AI tools
+
+I directed the project scope, architecture, experiment design, and rubric checks, and used AI tools for research support, drafting/phrasing, code reviews, and implementation assistance under my supervision.
+
+My own contribution: Problem framing, selecting the SciFact verification setup, defining the evaluation and error-analysis criteria, reviewing all generated diffs and metrics, writing and revising the report prose, and verifying final submission readiness.
+
 ## References
 
 - Wadden et al. (2020). *Fact or Fiction: Verifying Scientific Claims.* EMNLP.
