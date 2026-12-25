@@ -238,27 +238,33 @@ fp32).
 \end{figure}
 \input{tables/error_tags}
 \input{tables/error_examples}
-Across 152 categorized claim-abstract errors spanning 118 claims (Table~\ref{tab:errors},
-Figure~\ref{fig:errors}), \emph{ranking cutoff} is the largest bucket (52 errors, 34.2\%): gold
-abstracts are retrieved but fall below the single verified rank. \emph{spurious nei claim} (25,
-16.4\%), \emph{rationale miss} (20, 13.2\%), \emph{wrong abstract} (16, 10.5\%), and
-\emph{label flip} (15, 9.9\%) account for most remaining errors, followed by \emph{false nei} and
-\emph{incomplete rationale} (9 each, 5.9\%) and \emph{rerank demotion} (5, 3.3\%), whereas true
-\emph{retrieval miss} is only 1 (0.7\%).
+Across 152 categorized claim-abstract errors spanning 118 claims on the SciFact dev split
+(Table~\ref{tab:errors}, Figure~\ref{fig:errors}), all error categories are assigned
+programmatically by code rather than labeled manually post-hoc. This rule-based assignment keeps
+taxonomy counts reproducible across runs, though boundary cases still reflect how the pipeline
+defines first-stage failure.
 
-Fisher exact tests (Table~\ref{tab:tags}) show \emph{multi abstract} claims have the strongest
-association with misses (90.3\% vs.\ 41.6\%, odds ratio 13.12, $p < 0.001$), followed by
-\emph{low lexical overlap} (56.2\% vs.\ 40.2\%, OR 1.91, $p = 0.026$). Representative cases in
-Table~\ref{tab:examples} (expanded in \texttt{artifacts/\allowbreak error\_analysis.md}) illustrate a polarity
-reversal on transplant TCR diversity (\emph{label flip}, CONTRADICT with probability 0.97), a gold
-sentence that is selected but only announces an analysis of termination without stating the finding
-(\emph{false nei}), a numeric equivalence the selector misses (1/2000 vs.\ 493 per million;
-\emph{rationale miss}), and confident verdicts drawn from topically related but non-evidential
-abstracts (\emph{spurious nei claim}, \emph{wrong abstract}).
+The largest bucket is ranking cutoff (52 errors, 34.2\%), where a gold abstract was retrieved in the
+candidate pool but ranked below the single abstract selected for verification. Because the tuned
+decision rule checks only one abstract per claim, a rank-1 slip converts directly into a missed
+verdict even when the verifier could have scored it. Spurious NEI claims (25, 16.4\%), rationale
+misses (20, 13.2\%), wrong-abstract assertions (16, 10.5\%), and label flips (15, 9.9\%) form the
+next largest groups, while true retrieval misses occur only once (0.7\%) and rerank demotions
+account for 5 cases (3.3\%).
 
-These failure modes point to listwise reranker supervision to close the rank-1 cutoff gap,
-multi-evidence aggregation calibrated for multi-abstract claims, and stricter threshold calibration
-for NEI abstention.
+Two-sided Fisher exact tests (Table~\ref{tab:tags}) highlight observational associations rather
+than proof of causation. Claims requiring multiple evidence abstracts show a higher miss rate on
+gold pairs (90.3\% vs.\ 41.6\%, odds ratio 13.12, $p < 0.001$), which is consistent with
+single-abstract selection leaving multi-document evidence unexamined. Low lexical overlap is also
+associated with higher miss rates (56.2\% vs.\ 40.2\%, odds ratio 1.91, uncorrected $p = 0.026$;
+Holm-adjusted $p = 0.24$ across the ten phenomena), whereas negation, hedging, and quantitative cues
+show weaker or non-significant differences.
+
+Qualitatively, representative examples in Table~\ref{tab:examples} and
+\texttt{artifacts/\allowbreak error\_analysis.md} show how polarity reversals, partial rationale
+coverage, and unverified abstracts interact. Fixing these patterns requires better listwise ranking
+supervision and multi-evidence aggregation, rather than treating retrieval recall as the main
+bottleneck.
 
 \section{Discussion}
 The experiments show that retrieval coverage is rarely the bottleneck on SciFact (Recall@20 of 98.7
