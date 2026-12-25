@@ -20,6 +20,7 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[numbers,sort&compress]{natbib}
+\PassOptionsToPackage{hyphens}{url}  % long model identifiers may break after hyphens
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \captionsetup{font=small,labelfont=bf}
@@ -84,7 +85,8 @@ trades recall for precision.
 \subsection{Dataset and preprocessing}
 \input{tables/data}
 We use the SciFact corpus (5,183 abstracts, 8.87 sentences per abstract on average)
-\citep{wadden2020scifact} and evaluate on the official dev split (300 claims) as our held-out test
+\citep{wadden2020scifact}, whose claims and evidence annotations are released under CC BY 4.0 and
+whose abstracts, drawn from S2ORC, are licensed under ODC-By 1.0, and evaluate on the official dev split (300 claims) as our held-out test
 set because the official test labels are not public. The training set is split into grouped fit
 (647 claims) and validation (162 claims) partitions so claims sharing a cited abstract remain
 together, preventing leakage; Table~\ref{tab:data} summarizes label and rationale counts, with corpus
@@ -112,11 +114,12 @@ validates claim, corpus, and rationale schemas.
 \end{figure}
 Figure~\ref{fig:pipeline} illustrates the advanced pipeline implemented in
 \texttt{src/inference.py}. Candidate abstracts are retrieved with Okapi BM25
-\citep{robertson2009bm25} and BGE-small dense embeddings \citep{xiao2023cpack}, fused into 50
+\citep{robertson2009bm25} and BGE-small dense embeddings (\nolinkurl{BAAI/bge-small-en-v1.5}) \citep{xiao2023cpack}, fused into 50
 candidates (linear or reciprocal-rank fusion \citep{cormack2009rrf}; linear fusion was selected), and
-reranked with an MS MARCO MiniLM cross-encoder \citep{nguyen2016msmarco,wang2020minilm} whose score
-is interpolated with the first-stage score. A second MiniLM cross-encoder, fine-tuned as a sentence
-classifier, selects rationale sentences, and a fine-tuned DeBERTa-v3 NLI verifier
+reranked with an MS MARCO MiniLM cross-encoder (\nolinkurl{cross-encoder/ms-marco-MiniLM-L-6-v2}) \citep{nguyen2016msmarco,wang2020minilm} whose score
+is interpolated with the first-stage score. A second MiniLM cross-encoder, initialised from the same
+checkpoint and fine-tuned as a sentence classifier, selects rationale sentences, and a fine-tuned
+DeBERTa-v3 NLI verifier (initialised from \nolinkurl{cross-encoder/nli-deberta-v3-xsmall})
 \citep{he2023debertav3} scores the claim against them. An abstract is labelled SUPPORT or CONTRADICT
 when the stronger of the two probabilities reaches a threshold and NEI otherwise; verdicts are then
 combined across abstracts (top-1, max, or rank-weighted vote). Both baselines use BM25 and TF-IDF
