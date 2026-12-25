@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from src.config import load_config
+from src.error_analysis import CATEGORIES, display_name
 from src.figures import render_all
 from src.readme_tables import render_sections, update_readme
 
@@ -89,6 +90,14 @@ def tex(text: object) -> str:
 def p_text(p: float) -> str:
     """Inline p-value for captions, e.g. ``$p<0.001$`` or ``$p=0.352$``."""
     return "$p<0.001$" if p < 0.001 else f"$p={p:.3f}$"
+
+
+def clip_words(text: str, limit: int) -> str:
+    """``text`` shortened to at most ``limit`` characters at a word boundary, with "..."."""
+    if len(text) <= limit:
+        return text
+    cut = text[: limit + 1].rsplit(" ", 1)[0].rstrip(" ,;:")
+    return cut + " ..."
 
 
 def fmt_p(p: float) -> str:
@@ -480,7 +489,7 @@ def error_tables(e: dict) -> tuple[str, str, str]:
     """Error categories, tag associations and qualitative examples."""
     cat_rows = [
         [
-            tex(c.replace("_", " ")),
+            tex(display_name(c)),
             str(v["count"]),
             f"{100 * v['share']:.1f}\\%",
             tex(v["description"]),
@@ -508,7 +517,7 @@ def error_tables(e: dict) -> tuple[str, str, str]:
     for tag, v in e["tag_association_gold_pairs"].items():
         tag_rows.append(
             [
-                tex(tag.replace("_", " ")),
+                tex(display_name(tag)),
                 str(v["n_pairs"]),
                 f"{100 * v['miss_rate_with']:.1f}",
                 f"{100 * v['miss_rate_without']:.1f}",
@@ -525,20 +534,13 @@ def error_tables(e: dict) -> tuple[str, str, str]:
         "tab:tags",
     )
     ex_rows = []
-    for cat in (
-        "label_flip",
-        "false_nei",
-        "rationale_miss",
-        "retrieval_miss",
-        "spurious_nei_claim",
-        "wrong_abstract",
-    ):
+    for cat in CATEGORIES:  # pipeline order, one example per category
         for item in e["examples"].get(cat, [])[:1]:
             evidence = item["gold_text"] or item["selected_text"]
-            evidence = evidence[:200] + ("..." if len(evidence) > 200 else "")
+            evidence = clip_words(evidence, 160)
             ex_rows.append(
                 [
-                    tex(cat.replace("_", " ")),
+                    tex(display_name(cat)),
                     tex(item["claim"]),
                     f"{_SHORT_LABEL[item['gold_label']]} / {_SHORT_LABEL[item['pred_label']]}",
                     tex(evidence),
@@ -547,7 +549,7 @@ def error_tables(e: dict) -> tuple[str, str, str]:
     examples = _table(
         "".join(
             f">{{\\raggedright\\arraybackslash}}p{{{w}}}"
-            for w in ("1.7cm", "4.0cm", "1.4cm", "7.2cm")
+            for w in ("1.7cm", "4.8cm", "1.4cm", "6.4cm")
         ),
         [
             "Category",
@@ -556,10 +558,9 @@ def error_tables(e: dict) -> tuple[str, str, str]:
             "Evidence (gold rationale, or selected sentences for false positives)",
         ],
         ex_rows,
-        "Representative errors (the most confident error of each category; "
-        "n.v.: abstract not verified).",
+        "Representative errors, one per category (n.v.: abstract not verified).",
         "tab:examples",
-        size="\\scriptsize",
+        size="\\scriptsize\\hyphenpenalty=10000\\exhyphenpenalty=10000",  # no split words
         star=True,
     )
     return categories, tags, examples

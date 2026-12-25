@@ -23,6 +23,12 @@
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \captionsetup{font=small,labelfont=bf}
+% Float-only pages stack their floats at the top instead of spreading them out.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{\floatsep}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
 
 \title{Two-Stage Scientific Claim Verification:\\Hybrid Evidence Retrieval and Fine-Tuned NLI on SciFact}
 \author{Erdem Sanver\\ \small NLP Final Project, Option 2 (Fact Verification with Evidence Retrieval)}

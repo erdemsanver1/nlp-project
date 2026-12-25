@@ -204,3 +204,16 @@ def test_latex_unicode_mapping_and_p_text() -> None:
 
     assert tex("211·8 – 5 ± 1 μg") == r"211$\cdot$8 -- 5 $\pm$ 1 $\mu$g"
     assert p_text(0.0) == "$p<0.001$" and p_text(0.3521) == "$p=0.352$"
+
+
+def test_display_names_and_word_clipping() -> None:
+    from src.error_analysis import CATEGORIES, DISPLAY_NAMES, display_name
+    from src.reporting import clip_words
+
+    assert set(CATEGORIES) <= set(DISPLAY_NAMES)  # every category has a readable name
+    assert display_name("spurious_nei_claim") == "Spurious NEI claim"
+    assert display_name("new_code") == "new code"
+    text = "alpha beta gamma delta"
+    assert clip_words(text, 100) == text
+    assert clip_words(text, 13) == "alpha beta ..."  # never cuts "gamma" mid-word
+    assert clip_words("one, two three", 6) == "one ..."

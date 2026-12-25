@@ -11,6 +11,8 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 
+from src.error_analysis import display_name
+
 ROWS_MAIN = (
     ("lexical_baseline", "Baseline 1: BM25 + TF-IDF logistic regression"),
     ("zeroshot_nli_baseline", "Baseline 2: BM25 + zero-shot NLI"),
@@ -244,7 +246,7 @@ def efficiency_section(m: dict) -> str:
 def errors_section(e: dict) -> str:
     """Error categories."""
     rows = [
-        [c.replace("_", " "), str(v["count"]), f"{100 * v['share']:.1f}%", v["description"]]
+        [display_name(c), str(v["count"]), f"{100 * v['share']:.1f}%", v["description"]]
         for c, v in sorted(e["categories"].items(), key=lambda kv: -kv[1]["count"])
     ]
     return (

@@ -15,6 +15,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
+from src.error_analysis import display_name  # noqa: E402
+
 SERIES = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100")
 TEXT, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 SEQUENTIAL = "Blues"
@@ -113,7 +115,7 @@ def error_categories(errors: dict, out: Path) -> None:
     )
     fig, ax = plt.subplots(figsize=(3.4, 2.6))
     bars = ax.barh(
-        [c.replace("_", " ") for c, _ in cats], [n for _, n in cats], color=SERIES[0], height=0.6
+        [display_name(c) for c, _ in cats], [n for _, n in cats], color=SERIES[0], height=0.6
     )
     for bar, (_, n) in zip(bars, cats, strict=True):
         ax.text(

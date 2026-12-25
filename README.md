@@ -249,15 +249,15 @@ received SUPPORT/CONTRADICT count as *wrong abstract* or, for claims without any
 <!-- BEGIN:errors -->
 | category | errors | share | definition |
 | --- | ---: | ---: | --- |
-| ranking cutoff | 52 | 34.2% | gold abstract retrieved but ranked below the verified top-k |
-| spurious nei claim | 25 | 16.4% | verdict asserted for a claim with no gold evidence |
-| rationale miss | 20 | 13.2% | abstract verified but no gold rationale sentence selected |
-| wrong abstract | 16 | 10.5% | verdict asserted on a non-evidence abstract (claim has evidence elsewhere) |
-| label flip | 15 | 9.9% | opposite verdict (SUPPORT vs CONTRADICT) |
-| false nei | 9 | 5.9% | gold rationale (partly) selected but verdict NEI |
-| incomplete rationale | 9 | 5.9% | correct label but no complete gold rationale in top-3 sentences |
-| rerank demotion | 5 | 3.3% | gold abstract in first-stage top-k but reranked out of it |
-| retrieval miss | 1 | 0.7% | gold abstract not among first-stage candidates |
+| Ranking cutoff | 52 | 34.2% | gold abstract retrieved but ranked below the verified top-k |
+| Spurious NEI claim | 25 | 16.4% | verdict asserted for a claim with no gold evidence |
+| Rationale miss | 20 | 13.2% | abstract verified but no gold rationale sentence selected |
+| Wrong abstract | 16 | 10.5% | verdict asserted on a non-evidence abstract (claim has evidence elsewhere) |
+| Label flip | 15 | 9.9% | opposite verdict (SUPPORT vs CONTRADICT) |
+| False NEI | 9 | 5.9% | gold rationale (partly) selected but verdict NEI |
+| Incomplete rationale | 9 | 5.9% | correct label but no complete gold rationale in top-3 sentences |
+| Rerank demotion | 5 | 3.3% | gold abstract in first-stage top-k but reranked out of it |
+| Retrieval miss | 1 | 0.7% | gold abstract not among first-stage candidates |
 
 Total: 152 errors (claim-abstract pairs) involving 118 test claims.
 <!-- END:errors -->

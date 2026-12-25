@@ -49,6 +49,35 @@ CATEGORIES: dict[str, str] = {
     "spurious_nei_claim": "verdict asserted for a claim with no gold evidence",
     "wrong_abstract": "verdict asserted on a non-evidence abstract (claim has evidence elsewhere)",
 }
+# Readable names for figures and tables; the codes stay the identifiers in the artifacts.
+DISPLAY_NAMES: dict[str, str] = {
+    "retrieval_miss": "Retrieval miss",
+    "rerank_demotion": "Rerank demotion",
+    "ranking_cutoff": "Ranking cutoff",
+    "rationale_miss": "Rationale miss",
+    "false_nei": "False NEI",
+    "label_flip": "Label flip",
+    "incomplete_rationale": "Incomplete rationale",
+    "spurious_nei_claim": "Spurious NEI claim",
+    "wrong_abstract": "Wrong abstract",
+    "acronym_heavy": "Acronym-heavy",
+    "causal": "Causal",
+    "directional": "Directional",
+    "hedged_evidence": "Hedged evidence",
+    "long_abstract": "Long abstract",
+    "low_lexical_overlap": "Low lexical overlap",
+    "multi_abstract": "Multi-abstract claim",
+    "multi_sentence_rationale": "Multi-sentence rationale",
+    "negation": "Negation",
+    "quantitative": "Quantitative",
+}
+
+
+def display_name(code: str) -> str:
+    """Readable name of an error category or phenomenon tag."""
+    return DISPLAY_NAMES.get(code, code.replace("_", " "))
+
+
 _NEGATION = re.compile(
     r"\b(not|no|never|without|lack\w*|fail\w*|cannot|absen\w*|neither|nor|none)\b", re.I
 )
