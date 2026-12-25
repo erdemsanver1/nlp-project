@@ -274,18 +274,17 @@ fine-tuned verifier. Giving the system oracle abstracts raises abstract label F1
 macro-F1 to 71.7, which shows that abstract retrieval alone does not cap performance; substantial
 headroom still sits in rationale selection and NLI verification. For the same reason, we do not
 recommend a stricter NEI threshold as a standalone fix. Reranking improves nDCG@10 by 2.4 but changes end-to-end label
-F1 by only 0.1, while taking 88\% of CPU latency. Key limitations include relying on a single dataset
-with abstract-only evidence, using the official dev split as test, a modest validation set (162
-claims), verifying only one abstract per claim, and hardware constraints: training ran on a 16~GB
-laptop that shared memory with an 8~GB Docker VM, which limited the backbone search to the two
-smallest DeBERTa-v3 NLI models.
+F1 by only 0.1, while taking 88\% of CPU latency.
 
-Two additional limitations affect interpretation: 196 of the 300 test claims cite at least one
-abstract that a training claim also cites, and both verifiers were trained on BM25-mined negatives
-with $b = 0.75$ rather than the tuned $b = 0.9$ used for every evaluation. Combined with
-single-dataset scope, abstract-only evidence, $\approx$0.4~GB weights kept outside Git, non-bit-exact
-Apple-GPU runs, and Docker VM memory constraints, these points should be read alongside the observed
-metrics. Automated verification of medical claims carries ethical risks:
+The main limitations, which should be read alongside the reported metrics, are: (i) a single
+dataset with abstract-only evidence; (ii) the official dev split used as test, where 196 of the 300
+claims cite at least one abstract that a training claim also cites; (iii) a modest validation set
+(162 claims); (iv) only one abstract verified per claim; (v) both verifiers trained on BM25-mined
+negatives with $b = 0.75$ rather than the tuned $b = 0.9$ used for every evaluation; (vi)
+fine-tuning runs on the Apple GPU that are not bit-for-bit reproducible; and (vii) hardware:
+training ran on a 16~GB laptop that shared memory with an 8~GB Docker VM, which limited the
+backbone search to the two smallest DeBERTa-v3 NLI models. Automated verification of medical
+claims carries ethical risks:
 over-trusting verdicts or dataset artifacts \citep{gururangan2018artifacts} can amplify errors, so
 outputs require human review.
 
