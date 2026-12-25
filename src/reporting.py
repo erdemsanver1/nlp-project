@@ -42,6 +42,8 @@ HEADLINE_COLS = (
     ("claim_macro_f1", "Claim m-F1"),
     ("fever_score", "FEVER"),
 )
+# Abbreviations for the narrow "Gold / pred" column of the examples table.
+_SHORT_LABEL = {"SUPPORT": "SUP", "CONTRADICT": "CON", "NEI": "NEI", "NOT_VERIFIED": "n.v."}
 _LATEX_SPECIAL = {
     "&": r"\&",
     "%": r"\%",
@@ -536,7 +538,7 @@ def error_tables(e: dict) -> tuple[str, str, str]:
                 [
                     tex(cat.replace("_", " ")),
                     tex(item["claim"]),
-                    f"{item['gold_label'][:3]}/{item['pred_label'][:3]}",
+                    f"{_SHORT_LABEL[item['gold_label']]} / {_SHORT_LABEL[item['pred_label']]}",
                     tex(evidence),
                 ]
             )
@@ -552,7 +554,8 @@ def error_tables(e: dict) -> tuple[str, str, str]:
             "Evidence (gold rationale, or selected sentences for false positives)",
         ],
         ex_rows,
-        "Representative errors (the most confident error of each category).",
+        "Representative errors (the most confident error of each category; "
+        "n.v.: abstract not verified).",
         "tab:examples",
         size="\\scriptsize",
         star=True,
