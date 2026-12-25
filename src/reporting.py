@@ -530,7 +530,7 @@ def error_tables(e: dict) -> tuple[str, str, str]:
         ["Phenomenon", "Gold pairs", "Miss \\% with", "Miss \\% without", "OR", "$p$"],
         tag_rows,
         "Association between claim/evidence phenomena and missed gold pairs on test "
-        "(two-sided Fisher exact test).",
+        "(two-sided Fisher exact test; uncorrected $p$-values).",
         "tab:tags",
     )
     ex_rows = []
