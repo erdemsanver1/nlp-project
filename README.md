@@ -38,7 +38,7 @@ the neural selector and verifier), so the unit tests and the app run without net
 
 ## Installation
 
-**Prerequisites:** Python 3.11+ (developed and tested with 3.11), about 5 GB of free disk space (1.3 GB Python environment, about 1 GB of pretrained weights, 2.3 GB of fine-tuned checkpoints including the search runs and the 8 MB dataset).
+**Prerequisites:** Python 3.11+ (developed and tested with 3.11), about 5 GB of free disk space (1.4 GB Python environment, about 1 GB of pretrained weights, 2.3 GB of fine-tuned checkpoints including the search runs and the 8 MB dataset).
 A GPU is optional: CUDA or Apple-silicon MPS are used automatically when present
 (`device: auto` in the configs); everything also runs on CPU. LaTeX via
 [tectonic](https://tectonic-typesetting.github.io/) is only needed to rebuild `report.pdf`.
