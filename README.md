@@ -70,6 +70,13 @@ analysis, notebooks and the report end to end.
   **test** set, used once at the end. The official train split is divided into `fit` (training)
   and `val` (all tuning) with a *grouped* split: claims that share a cited abstract stay on the
   same side, so validation scores are not inflated by abstracts seen in training.
+- **Train/test abstract overlap.** The official splits share one corpus, and that grouping
+  cannot be applied across them: 196 of the 300 test claims cite at least one abstract that a
+  training claim (fit or val) also cites. For 123 of the 188 test claims with evidence, a gold
+  abstract is cited by a training claim, and for 112 it is gold evidence for one. Test scores
+  therefore include claims whose evidence abstracts already appeared, with other claims, in the
+  training or tuning data; they are comparable to other results on the SciFact dev split but do
+  not measure performance on unseen abstracts.
 
 <!-- BEGIN:data -->
 | split | claims | SUPPORT | CONTRADICT | NEI | evidence pairs |
@@ -149,6 +156,12 @@ python train.py --config configs/config.yaml --component verifier --tune
   are the claim's most similar sentences from cited non-evidence abstracts, from non-rationale
   sentences, and from BM25-retrieved non-gold abstracts. AdamW, linear warm-up, gradient
   clipping, frozen embedding matrix, 3 epochs, best epoch on val.
+- **BM25 setting used for training data.** Both verifiers, the TF-IDF one and the fine-tuned
+  NLI one (including the seed re-runs), were trained before BM25 was tuned, so their
+  BM25-retrieved NEI negatives were mined with the default b = 0.75 instead of the tuned
+  b = 0.9 (k1 = 1.2 in both). All evaluation uses b = 0.9. The two settings share 95.9% of the
+  top-5 abstracts the negatives are drawn from (3,878 of 4,045 over the 809 fit+val claims); the
+  verifiers were not retrained.
 - **Search:** both DeBERTa-v3 backbones (xsmall, small) at lr 2e-5, then lr ∈ {1e-5, 3e-5} for
   the better one; the selected setting is re-trained with seeds 43 and 44 for variance.
 - **Reproducibility:** seeds fixed (`seed: 42`), exact package versions pinned, all values in
