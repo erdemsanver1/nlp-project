@@ -450,7 +450,7 @@ the end-to-end pipeline on fallbacks, tuning, error taxonomy and the Streamlit a
 - Robertson & Zaragoza (2009). *The Probabilistic Relevance Framework: BM25 and Beyond.* FnTIR.
 - Karpukhin et al. (2020). *Dense Passage Retrieval for Open-Domain Question Answering.* EMNLP.
 - Reimers & Gurevych (2019). *Sentence-BERT.* EMNLP-IJCNLP.
-- Xiao et al. (2023). *C-Pack: Packaged Resources To Advance General Chinese Embedding* (BGE models). arXiv:2309.07597.
+- Xiao et al. (2024). *C-Pack: Packed Resources For General Chinese Embeddings* (BGE models). arXiv:2309.07597v5; SIGIR 2024.
 - Cormack, Clarke & Büttcher (2009). *Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods.* SIGIR.
 - Nogueira & Cho (2019). *Passage Re-ranking with BERT.* arXiv:1901.04085.
 - Nguyen et al. (2016). *MS MARCO: A Human Generated MAchine Reading COmprehension Dataset.* CoCo@NIPS.
