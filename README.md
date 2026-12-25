@@ -268,7 +268,7 @@ Total: 152 errors (claim-abstract pairs) involving 118 test claims.
   35.7 (lexical) and 36.8 (zero-shot NLI) to 57.5, and claim macro-F1 from 42.8 / 50.6 to 67.6;
   every difference is significant after Holm correction (paired bootstrap p < 0.001), and McNemar
   counts 109 vs 40 and 81 vs 30 claims labelled correctly by only one of the two systems.
-- **Verification, not retrieval, drives the gain.** Only two ablations are significant on the
+- **Fine-tuned verification drives the measured gain.** Only two ablations are significant on the
   abstract-level metric: replacing the fine-tuned verifier with the zero-shot model (−15.8) and
   feeding whole abstracts instead of selected rationales (−16.9; rationalized F1 collapses to 9.0
   because the official metric only credits the first three sentences). The zero-shot rationale
@@ -279,12 +279,14 @@ Total: 152 errors (claim-abstract pairs) involving 118 test claims.
   fusion weight (α = 0.9) leaves BM25 with little influence. Reranking adds 2.4 nDCG@10
   (p = 0.008) and lifts Recall@1 from 75.7 to 78.5. End-to-end, the BM25-only and no-reranker
   ablations stay within the noise (Holm p = 0.155 and 1.0 on abstract label F1).
-- **The verifier is the bottleneck.** With oracle abstracts, abstract label F1 only rises to 71.9.
-  Given the gold rationale, the fine-tuned verifier separates SUPPORT from CONTRADICT 86.6% of the
-  time (zero-shot NLI 74.6%, TF-IDF 60.8%) but reaches only 67.0% three-way accuracy, i.e. it often
-  answers NEI even when the evidence is right there. The claim-level confusions confirm a
-  conservative system: SUPPORT→NEI (26) and CONTRADICT→NEI (24) are the most frequent errors, and
-  CONTRADICT is the hardest class (F1 57.9 vs 75.1 for SUPPORT).
+- **Ranking cutoff is the largest single error category.** 52 of the 152 errors are gold
+  abstracts that were retrieved but not ranked first, and oracle abstracts raise abstract label F1
+  from 57.5 to 71.9, so ranking is the largest remaining headroom even though the measured gains
+  come from verification. The verifier itself is conservative: given the gold rationale it
+  separates SUPPORT from CONTRADICT 86.6% of the time (zero-shot NLI 74.6%, TF-IDF 60.8%) but
+  reaches only 67.0% three-way accuracy, i.e. it often answers NEI even when the evidence is right
+  there. The claim-level confusions confirm this: SUPPORT→NEI (26) and CONTRADICT→NEI (24) are
+  the most frequent errors, and CONTRADICT is the hardest class (F1 57.9 vs 75.1 for SUPPORT).
 - **Precision/recall trade-off of the decision rule.** Validation selected verifying only the
   top-1 abstract: at the selected threshold (0.3), validation abstract-label precision drops from
   71.8 with one verified abstract to 30.8 with five, while recall grows only from 56.5 to 64.8
