@@ -282,9 +282,9 @@ Total: 152 errors (claim-abstract pairs) involving 118 test claims.
   (p = 0.008) and lifts Recall@1 from 75.7 to 78.5. End-to-end, the BM25-only and no-reranker
   ablations stay within the noise (Holm p = 0.155 and 1.0 on abstract label F1).
 - **Ranking cutoff is the largest single error category.** 52 of the 152 errors are gold
-  abstracts that were retrieved but not ranked first, and oracle abstracts raise abstract label F1
-  from 57.5 to 71.9, so ranking is the largest remaining headroom even though the measured gains
-  come from verification. The verifier itself is conservative: given the gold rationale it
+  abstracts that were retrieved but not ranked first. Oracle abstracts raise abstract label F1 from
+  57.5 to 71.9 (claim macro-F1 to 71.7), so retrieval alone does not cap performance: substantial
+  headroom remains in rationale selection and verification. The verifier itself is conservative: given the gold rationale it
   separates SUPPORT from CONTRADICT 86.6% of the time (zero-shot NLI 74.6%, TF-IDF 60.8%) but
   reaches only 67.0% three-way accuracy, i.e. it often answers NEI even when the evidence is right
   there. The claim-level confusions confirm this: SUPPORT→NEI (26) and CONTRADICT→NEI (24) are
