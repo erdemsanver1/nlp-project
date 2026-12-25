@@ -41,6 +41,9 @@ rationale:
   model_name: cross-encoder/ms-marco-MiniLM-L-6-v2
   finetuned_dir: rationale_selector
   threshold: 0.2   # tuned on val
+  fallback_thresholds:   # tuned on val (metrics.json tuning.rationale); used without fine-tuned weights
+    zero_shot: 0.7
+    tfidf: 0.2
   max_sentences: 3
   batch_size: 128
   max_length: 256

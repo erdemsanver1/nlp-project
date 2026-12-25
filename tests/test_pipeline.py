@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from conftest import offline_config as _offline_config
 
+from models.utils import LOAD_ERRORS
 from src.components import ComponentFactory
 from src.inference import (
     ClaimPrediction,
@@ -32,6 +33,27 @@ def test_pipeline_runs_end_to_end_with_fallbacks(offline_factory: ComponentFacto
     for doc_id, out in pred.scifact_output().items():
         assert out["label"] in {"SUPPORT", "CONTRADICT"} and out["sentences"]
         assert doc_id in pred.ranking
+
+
+def test_selector_fallback_uses_its_own_threshold(
+    offline_factory: ComponentFactory, tiny_binary_scorer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without fine-tuned weights the zero-shot selector must not inherit their threshold."""
+
+    def scorer(source, *_args):
+        if str(source).startswith(str(offline_factory.models_dir)):
+            raise next(iter(LOAD_ERRORS))("no fine-tuned selector")
+        return tiny_binary_scorer
+
+    monkeypatch.setattr(offline_factory, "scorer", scorer)
+    cfg = _offline_config(**{"rationale.threshold": 0.2}).rationale.model_copy(
+        update={"fallback_thresholds": {"zero_shot": 0.7}}
+    )
+    selector = offline_factory.selector(cfg)
+    assert selector.name == "zero_shot" and selector.threshold == 0.7
+    assert offline_factory.info["rationale"].fallback
+    direct = offline_factory.selector(cfg.model_copy(update={"method": "zero_shot"}))
+    assert direct.threshold == 0.2  # configured method: its own threshold is used
 
 
 def test_pipeline_batch_matches_single_and_serialises(offline_factory: ComponentFactory) -> None:

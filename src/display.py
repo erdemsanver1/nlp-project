@@ -124,6 +124,34 @@ def example_claims(claims: Sequence[Claim], per_label: int = 2) -> dict[str, str
     return examples
 
 
+def model_kind(backend: str, models_dir: Path) -> str:
+    """Plain-language kind of a backend; fine-tuned only if loaded from ``models_dir``."""
+    if backend.startswith("tfidf"):
+        return "TF-IDF"
+    if Path(backend).is_relative_to(models_dir):
+        return "fine-tuned"
+    return "zero-shot (pretrained, not fine-tuned)"
+
+
+def pipeline_summary(info: dict[str, dict[str, object]], models_dir: Path) -> str:
+    """Markdown description of the pipeline as actually loaded (fallbacks included)."""
+    rationale = info.get("rationale", {}).get("backend", "")
+    verifier = info.get("verifier", {}).get("backend", "")
+    reranker = info.get("reranker", {}).get("backend", "disabled")
+    rerank = (
+        "a cross-encoder reranks the top candidates"
+        if reranker != "disabled"
+        else "no reranker is loaded, so the fused ranking is used as is"
+    )
+    return (
+        "**Pipeline.** (1) BM25 and a dense bi-encoder retrieve candidate abstracts, fused "
+        f"into one ranking; (2) {rerank}; (3) a {model_kind(str(rationale), models_dir)} "
+        "rationale selector picks evidence sentences in each top abstract; (4) a "
+        f"{model_kind(str(verifier), models_dir)} verifier labels each (claim, evidence) "
+        "pair; (5) verdicts are aggregated across abstracts."
+    )
+
+
 def headline_metrics(metrics_path: Path) -> dict[str, float]:
     """Test-set headline metrics of the advanced system from ``metrics.json`` (empty if absent)."""
     if not metrics_path.exists():

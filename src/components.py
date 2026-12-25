@@ -43,6 +43,13 @@ LOGGER = get_logger(__name__)
 TFIDF_VERIFIER_FILE = "tfidf_verifier.joblib"
 
 
+def _selector_threshold(cfg: RationaleConfig, kind: str) -> float:
+    """Threshold for selector ``kind``: its own tuned value when it is a fallback."""
+    if kind != cfg.method:
+        return cfg.fallback_thresholds.get(kind, cfg.threshold)
+    return cfg.threshold
+
+
 def fp32_size_mb(parameters: int) -> float:
     """Memory footprint of ``parameters`` float32 weights in MiB."""
     return round(parameters * 4 / 2**20, 1)
@@ -198,13 +205,15 @@ class ComponentFactory:
                 self._record("rationale", str(source), kind != cfg.method, scorer)
                 return RationaleSelector(
                     lambda pairs, s=scorer: sigmoid(s.logits(pairs)[:, 0]),
-                    cfg.threshold,
+                    _selector_threshold(cfg, kind),
                     cfg.max_sentences,
                     kind,
                 )
         tfidf = self.sentence_scorer()
         self.info["rationale"] = ComponentInfo("rationale", "tfidf-cosine", cfg.method != "tfidf")
-        return RationaleSelector(tfidf.score_pairs, cfg.threshold, cfg.max_sentences, "tfidf")
+        return RationaleSelector(
+            tfidf.score_pairs, _selector_threshold(cfg, "tfidf"), cfg.max_sentences, "tfidf"
+        )
 
     def verifier(self, cfg: VerifierConfig) -> Verifier:
         """Verifier for ``cfg.method`` with the documented fallbacks.

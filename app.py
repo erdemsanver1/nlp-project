@@ -20,6 +20,7 @@ from src.display import (
     example_claims,
     headline_metrics,
     highlight_abstract,
+    pipeline_summary,
     probability_rows,
     score_rows,
     verdict_badge,
@@ -85,6 +86,11 @@ def render_sidebar(
         st.sidebar.warning(
             "Some components run on offline fallbacks (see table); accuracy will be lower."
         )
+        st.sidebar.info(
+            "The held-out test scores in the README were measured with the fine-tuned "
+            "models, which are not loaded here, so they do not describe this session."
+        )
+        return
     metrics = headline_metrics(cfg.paths.artifacts_dir / "metrics.json")
     if metrics:
         st.sidebar.subheader("Held-out test results")
@@ -202,14 +208,10 @@ def batch_tab(pipeline: FactVerificationPipeline) -> None:
     st.download_button("Download results (CSV)", export, "verdicts.csv", "text/csv")
 
 
-def about_tab() -> None:
-    """Short description of the pipeline."""
+def about_tab(cfg: ExperimentConfig, pipeline: FactVerificationPipeline) -> None:
+    """Short description of the pipeline as loaded in this session."""
     st.markdown(
-        "**Pipeline.** (1) BM25 and a dense bi-encoder retrieve candidate abstracts, fused "
-        "into one ranking; (2) a cross-encoder reranks the top candidates; (3) a fine-tuned "
-        "rationale selector picks evidence sentences in each top abstract; (4) a fine-tuned "
-        "NLI verifier labels each (claim, evidence) pair; (5) verdicts are aggregated across "
-        "abstracts.\n\n"
+        pipeline_summary(pipeline.describe(), cfg.paths.models_dir) + "\n\n"
         "**Labels.** *Supported* and *Refuted* need explicit evidence in the corpus; otherwise "
         "the system answers *Not enough info*. The corpus is limited to 5,183 biomedical "
         "abstracts, so claims outside it are expected to be NEI. This is a research prototype, "
@@ -233,7 +235,7 @@ def main() -> None:
     with batch:
         batch_tab(pipeline)
     with about:
-        about_tab()
+        about_tab(cfg, pipeline)
 
 
 main()

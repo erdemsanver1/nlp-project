@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,15 @@ from streamlit.testing.v1 import AppTest
 
 from models.baseline import TfidfVerifier
 from src.components import TFIDF_VERIFIER_FILE
-from src.display import batch_rows, csv_safe, example_claims, highlight_abstract, score_rows
+from src.display import (
+    batch_rows,
+    csv_safe,
+    example_claims,
+    highlight_abstract,
+    model_kind,
+    pipeline_summary,
+    score_rows,
+)
 from src.inference import DocumentPrediction
 from src.preprocessing import LABELS, Claim, Document
 
@@ -85,6 +94,36 @@ def test_app_reports_missing_data(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     path.write_text(yaml.safe_dump(cfg))
     at = _app(path, monkeypatch)
     assert at.error and "make data" in at.error[0].value
+
+
+def test_app_hides_test_scores_when_fallbacks_are_loaded(
+    app_config: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    artifacts = Path(yaml.safe_load(app_config.read_text())["paths"]["artifacts_dir"])
+    (artifacts / "metrics.json").write_text(
+        json.dumps({"systems": {"advanced": {"test": {"abstract_label_f1": 0.575}}}})
+    )
+    at = _app(app_config, monkeypatch)
+    assert not at.exception
+    assert not any(m.label == "Abstract label F1" for m in at.sidebar.metric)
+    assert any("not loaded here" in i.value for i in at.sidebar.info)
+    about = " ".join(m.value for m in at.tabs[2].markdown)
+    assert "fine-tuned" not in about and "TF-IDF verifier" in about
+
+
+def test_pipeline_summary_names_the_loaded_models() -> None:
+    models = Path("artifacts/models")
+    assert model_kind("artifacts/models/verifier", models) == "fine-tuned"
+    assert model_kind("cross-encoder/nli-deberta-v3-xsmall", models).startswith("zero-shot")
+    assert model_kind("tfidf-logreg", models) == "TF-IDF"
+    info = {
+        "rationale": {"backend": "cross-encoder/ms-marco-MiniLM-L-6-v2"},
+        "verifier": {"backend": "artifacts/models/verifier"},
+        "reranker": {"backend": "disabled"},
+    }
+    text = pipeline_summary(info, models)
+    assert "zero-shot (pretrained, not fine-tuned) rationale selector" in text
+    assert "fine-tuned verifier" in text and "no reranker" in text
 
 
 def test_highlight_escapes_html_and_marks_rationale() -> None:

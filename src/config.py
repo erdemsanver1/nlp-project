@@ -96,6 +96,8 @@ class RationaleConfig(_Section):
     model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     finetuned_dir: str = "rationale_selector"
     threshold: float = Field(0.5, ge=0.0, le=1.0)
+    # Threshold of each fallback selector, used when it replaces the configured method.
+    fallback_thresholds: dict[Literal["zero_shot", "tfidf"], float] = Field(default_factory=dict)
     max_sentences: int = Field(3, gt=0)
     batch_size: int = Field(128, gt=0)
     max_length: int = Field(256, gt=0)
