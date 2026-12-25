@@ -63,7 +63,9 @@ analysis, notebooks and the report end to end.
 ## Dataset
 
 - **SciFact** (Wadden et al., 2020), official release
-  `https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz`, license CC BY-NC 2.0.
+  `https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz`. Per the dataset's
+  `LICENSE.md` (github.com/allenai/scifact), the claims and evidence annotations are CC BY 4.0
+  and the abstracts in `corpus.jsonl`, taken from S2ORC, are ODC-By 1.0.
   `data/scripts/download_scifact.py` verifies the archive's SHA-256 and extracts only the four
   expected files into `data/raw/scifact/`.
 - **Splits.** The official test labels are hidden, so the official **dev** split is the
