@@ -50,7 +50,12 @@ python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt          # runtime: pipeline + demo
 pip install -r requirements-dev.txt      # + tests, notebooks, figures
 make data                                # download SciFact (checksum-verified) + preprocess
+make weights                             # fine-tuned weights from the GitHub release (SHA-256 verified)
 ```
+
+`make weights` installs `verifier/`, `rationale_selector/` and `tfidf_verifier.joblib` into
+`artifacts/models/` instead of retraining them; if the download or checksum fails it leaves
+the directory untouched and the pipeline uses the pretrained zero-shot fallbacks.
 
 `make help` lists every target; `make all` reproduces data, training, experiments, error
 analysis, notebooks and the report end to end.
@@ -330,8 +335,9 @@ docker run -p 8501:8501 nlp-project      # then open http://localhost:8501
 The image is CPU-only (PyTorch CPU wheels). At build time it downloads and preprocesses
 SciFact, caches the pretrained models and builds the dense index, so the container runs
 offline as a non-root user with a health check. Fine-tuned weights in `artifacts/models/` are
-copied into the image when present (run `make train` first); in a fresh clone without them the
-demo uses the zero-shot fallbacks and says so in the sidebar.
+copied into the image when present; otherwise the build downloads them from the GitHub release
+(`make weights`), and if that also fails the demo uses the zero-shot fallbacks and says so in
+the sidebar.
 
 Verified on Apple M4 (Docker 29, linux/arm64; the CPU wheels also exist for x86_64): a cold build
 takes about 9 minutes (5 of them installing dependencies) and yields a 3.67 GB image; the health
@@ -355,7 +361,7 @@ nlp-project/
 │   ├── raw/                   # downloaded SciFact release (git-ignored)
 │   ├── processed/             # normalised corpus + fit/val/test splits (git-ignored)
 │   ├── sample/                # deterministic offline subset
-│   └── scripts/               # download_scifact.py, download_models.py, make_sample.py
+│   └── scripts/               # download_scifact.py, download_models.py, make_sample.py, weights.py
 ├── models/
 │   ├── baseline.py            # BM25, TF-IDF sentence scorer, TF-IDF verifier, LSA encoder
 │   ├── advanced.py            # dense/hybrid retrieval, cross-encoders, rationale, NLI, aggregation

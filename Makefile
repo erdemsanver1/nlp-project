@@ -3,8 +3,8 @@ PYTHON ?= python
 CONFIG ?= configs/config.yaml
 BASELINE ?= configs/baseline.yaml
 
-.PHONY: help setup data train-baseline train experiments errors report-assets notebooks report \
-        test lint app docker-build docker-run all
+.PHONY: help setup data weights package-weights train-baseline train experiments errors \
+        report-assets notebooks report test lint app docker-build docker-run all
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -15,6 +15,12 @@ setup:  ## Install development dependencies into the active environment
 data:  ## Download SciFact (checksum-verified) and build data/processed
 	$(PYTHON) data/scripts/download_scifact.py
 	$(PYTHON) -m src.preprocessing --config $(CONFIG)
+
+weights:  ## Download the fine-tuned weights from the GitHub release (SHA-256 verified)
+	$(PYTHON) data/scripts/weights.py download
+
+package-weights:  ## Build dist/ release archive of the fine-tuned weights and pin its SHA-256
+	$(PYTHON) data/scripts/weights.py package
 
 train-baseline:  ## Train the TF-IDF + logistic regression verifier
 	$(PYTHON) train.py --config $(BASELINE)

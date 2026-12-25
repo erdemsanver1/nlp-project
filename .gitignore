@@ -16,6 +16,8 @@ data/processed/*
 artifacts/models/
 artifacts/index/
 artifacts/cache/
+# Release archive built by `make package-weights`
+dist/
 
 # LaTeX intermediates
 report/*.aux

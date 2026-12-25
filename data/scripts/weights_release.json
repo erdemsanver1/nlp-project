@@ -1,0 +1,16 @@
+{
+  "asset": "scifact-weights-v1.tar.gz",
+  "url": null,
+  "sha256": "c0e02a9dbb846e8876245a927c34413b3d7077ad7ab29a154da67b8ff9ea2e40",
+  "files": [
+    "rationale_selector/config.json",
+    "rationale_selector/model.safetensors",
+    "rationale_selector/tokenizer.json",
+    "rationale_selector/tokenizer_config.json",
+    "tfidf_verifier.joblib",
+    "verifier/config.json",
+    "verifier/model.safetensors",
+    "verifier/tokenizer.json",
+    "verifier/tokenizer_config.json"
+  ]
+}

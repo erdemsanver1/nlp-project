@@ -23,12 +23,14 @@ RUN useradd --create-home --uid 1000 appuser && chown appuser:appuser /app
 COPY --chown=appuser:appuser . .
 USER appuser
 
-# Bake data, pretrained weights and the dense index into the image so that the
-# container starts without network access. Fine-tuned models under
-# artifacts/models are used when present in the build context; otherwise the
-# pipeline falls back to the pretrained zero-shot models downloaded here.
+# Bake data, weights and the dense index into the image so that the container
+# starts without network access. Fine-tuned models come from the build context
+# or, failing that, from the checksum-verified GitHub release; if both are
+# unavailable the pipeline falls back to the pretrained zero-shot models, which
+# download_models.py then caches.
 RUN python data/scripts/download_scifact.py \
  && python -m src.preprocessing --config configs/config.yaml \
+ && python data/scripts/weights.py download \
  && python data/scripts/download_models.py --config configs/config.yaml \
  && (test -f artifacts/models/tfidf_verifier.joblib || python train.py --config configs/baseline.yaml) \
  && python -m src.inference --config configs/config.yaml --build-index
