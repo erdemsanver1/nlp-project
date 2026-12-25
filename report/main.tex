@@ -291,10 +291,11 @@ outputs require human review.
 \section{Conclusion and Future Work}
 For RQ1, hybrid retrieval beats BM25 on nDCG@10 but ties dense retrieval, and neither the retriever
 choice nor reranking changes end-to-end label F1 significantly after Holm correction. For RQ2,
-rationale selection and fine-tuned NLI are the decisive stages ($-16.9$ and $-15.8$ label F1 when
-replaced). For RQ3, ranking cutoffs and multi-abstract claims dominate failures. Next steps are
-listwise reranker training, calibrated multi-abstract aggregation, and broader cross-corpus
-evaluation.
+sentence-level evidence and fine-tuned NLI are the decisive components ($-16.9$ and $-15.8$ label F1
+when replaced). For RQ3, ranking cutoff is the largest error category (34.2\%); multi-abstract
+claims have the highest miss rate, largely because only one abstract is verified per claim. Next
+steps are listwise reranker training, calibrated multi-abstract aggregation, and broader
+cross-corpus evaluation.
 
 % Appendices follow the references and do not count towards the 5-10 page limit.
 \bibliographystyle{plainnat}
