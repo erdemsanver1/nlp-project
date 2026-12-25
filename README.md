@@ -324,6 +324,8 @@ streamlit run app.py          # http://localhost:8501
   (field `claim`), up to 50 claims; download the verdicts as CSV.
 - **Input checks:** empty, too short, too long (> 1,000 characters), non-text or non-UTF-8
   input gets a clear error message instead of a prediction.
+- **English only:** the corpus and all models are English, so the app asks for English claims;
+  other languages are not rejected but get unreliable verdicts.
 - **System card (sidebar):** model per stage, parameter count, fp32 size, device, load time,
   fallback warnings and the held-out test scores from `artifacts/metrics.json`.
 

@@ -78,6 +78,8 @@ def test_app_verifies_a_claim(app_config: Path, monkeypatch: pytest.MonkeyPatch)
     assert "Verdict" in rendered
     assert any(m.label == "Confidence" for m in at.metric)
     assert any(m.label == "total" for m in at.metric)  # latency display
+    assert any("English claims only" in c.value for c in at.caption)
+    assert "must be in English" in " ".join(m.value for m in at.tabs[2].markdown)
 
 
 def test_app_rejects_invalid_input(app_config: Path, monkeypatch: pytest.MonkeyPatch) -> None:

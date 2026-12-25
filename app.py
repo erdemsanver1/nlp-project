@@ -44,6 +44,10 @@ FREE_TEXT_CLAIMS = (
     "Smoking increases the risk of lung cancer.",
 )
 CUSTOM_EXAMPLES = {f"[free text] {claim}": claim for claim in FREE_TEXT_CLAIMS}
+ENGLISH_ONLY = (
+    "English claims only: the corpus and every model are English, so claims in other "
+    "languages get unreliable verdicts."
+)
 
 st.set_page_config(page_title="SciFact Claim Verifier", page_icon=":microscope:", layout="wide")
 
@@ -167,7 +171,9 @@ def single_claim_tab(pipeline: FactVerificationPipeline, data: SciFactData) -> N
         max_chars=MAX_CLAIM_CHARS,
         height=90,
         placeholder="e.g. Aspirin reduces the risk of myocardial infarction.",
+        help=ENGLISH_ONLY,
     )
+    st.caption(ENGLISH_ONLY)
     if st.button("Verify claim", type="primary"):
         try:
             claim = validate_claim(text)
@@ -185,7 +191,7 @@ def batch_tab(pipeline: FactVerificationPipeline) -> None:
     """File upload of up to MAX_BATCH_CLAIMS claims with a downloadable result table."""
     st.write(
         f"Upload a `.txt` (one claim per line), `.csv` (column `claim`) or `.jsonl` file "
-        f"with up to {MAX_BATCH_CLAIMS} claims."
+        f"with up to {MAX_BATCH_CLAIMS} claims in English."
     )
     upload = st.file_uploader("Claims file", type=["txt", "csv", "jsonl"])
     if upload is None:
@@ -226,6 +232,7 @@ def about_tab(cfg: ExperimentConfig, pipeline: FactVerificationPipeline, n_docs:
         "**Labels.** *Supported* and *Refuted* need explicit evidence in the corpus; otherwise "
         "the system answers *Not enough info*. The corpus is limited to "
         f"{n_docs:,} biomedical abstracts, so claims outside it are expected to be NEI. "
+        "Claims must be in English, like the corpus and the models. "
         "This is a research prototype, not medical advice."
     )
 
