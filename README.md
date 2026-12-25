@@ -18,8 +18,10 @@ can be measured on its own. Retrieval fuses a sparse BM25 ranker (own sparse-mat
 implementation) with a dense bi-encoder (BGE-small) and reranks the candidates with an MS MARCO
 cross-encoder. Inside each top abstract, a rationale selector fine-tuned on SciFact picks up
 to three evidence sentences; a DeBERTa-v3 NLI cross-encoder fine-tuned on SciFact labels each
-(evidence, claim) pair, and an aggregation module combines the verdicts of several abstracts,
-resolving conflicting evidence by relevance and confidence.
+(evidence, claim) pair, and an aggregation module turns the abstract verdicts into a claim label.
+It can combine several abstracts by relevance and confidence, but the decision rule tuned on
+validation verifies only the top-ranked abstract, so in the evaluated system no verdicts are
+combined.
 
 Two baselines anchor the comparison: a fully lexical system (BM25, TF-IDF sentence selection and
 a TF-IDF logistic-regression verifier) and the same retrieval with an off-the-shelf NLI model
