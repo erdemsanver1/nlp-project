@@ -428,11 +428,13 @@ nlp-project/
 └── README.md
 ```
 
-**Tests.** `pytest -q` runs the offline suite: preprocessing and schema validation, BM25 and
-fusion, transformer forward passes on a tiny locally built BERT, rationale selection, NLI label
-mapping, aggregation, the official metrics against hand-computed values, bootstrap/McNemar/Holm,
-the end-to-end pipeline on fallbacks, tuning, error taxonomy and the Streamlit app (via
-`streamlit.testing`).
+**Tests.** `pytest -q` runs the offline suite (91 tests): preprocessing and schema validation,
+BM25 and fusion, transformer forward passes on a tiny locally built BERT, rationale selection,
+NLI label mapping, aggregation, the official metrics against hand-computed values,
+bootstrap/McNemar/Holm, the end-to-end pipeline on fallbacks, tuning, error taxonomy, upload
+parsing (malformed CSV and deeply nested JSONL), the release-weights archive (reproducible
+packaging, checksum mismatch, unsafe members, clean fallback without a URL) and the Streamlit
+app (via `streamlit.testing`), including the hidden test scores under fallbacks.
 
 ## Future Work
 
