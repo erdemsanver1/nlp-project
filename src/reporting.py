@@ -274,6 +274,8 @@ def retrieval_table(m: dict) -> str:
     cols = ("recall@1", "recall@3", "recall@10", "hit@3", "ndcg@10", "mrr")
     rows = [[name] + [pct(v[c]) for c in cols] for name, v in variants]
     rs = m["retrieval_significance"]
+    labels = m["data"]["splits"]["test"]["claim_labels"]
+    n_with_evidence = labels.get("SUPPORT", 0) + labels.get("CONTRADICT", 0)
     note = "; ".join(
         f"{label}: $\\Delta$nDCG@10 {100 * rs[k]['ndcg@10']['diff']:+.1f} "
         f"({p_text(rs[k]['ndcg@10']['p_value'])})"
@@ -287,8 +289,8 @@ def retrieval_table(m: dict) -> str:
         "lrrrrrr",
         ["Retriever", "R@1", "R@3", "R@10", "Hit@3", "nDCG@10", "MRR"],
         rows,
-        f"Abstract retrieval on the {m['protocol']['n_test_claims']} test claims (claims with gold "
-        f"evidence only, x100). Paired bootstrap: {note}.",
+        f"Abstract retrieval on the {n_with_evidence} test claims that have gold evidence "
+        f"(x100). Paired bootstrap: {note}.",
         "tab:retrieval",
     )
 
