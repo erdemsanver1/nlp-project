@@ -4,9 +4,6 @@
 % All tables (tables/*.tex) and figures (figures/*.pdf) are generated from
 % artifacts/metrics.json and artifacts/error_analysis.json by `python -m src.reporting`.
 % Do not edit them by hand; re-run the scripts instead.
-%
-% Every \todo{...} box marks text the author still has to write. The rubric asks for
-% 5-10 pages excluding references and appendices, and an abstract of 150-200 words.
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.2cm]{geometry}
 \usepackage[T1]{fontenc}
@@ -26,46 +23,67 @@
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \captionsetup{font=small,labelfont=bf}
-\newcommand{\todo}[1]{\par\noindent\fcolorbox{orange!70!black}{orange!8}{%
-  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{To write:} #1}}\par\medskip}
 
 \title{Two-Stage Scientific Claim Verification:\\Hybrid Evidence Retrieval and Fine-Tuned NLI on SciFact}
-\author{Author name\\ \small NLP Final Project, Option 2 (Fact Verification with Evidence Retrieval)}
+\author{Erdem Sanver\\ \small NLP Final Project, Option 2 (Fact Verification with Evidence Retrieval)}
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\todo{150--200 words: the problem (verifying scientific claims against a corpus of abstracts), the approach
-(hybrid retrieval, cross-encoder reranking, rationale selection, NLI verification, aggregation), the main
-test results with their confidence intervals (Table~\ref{tab:main}), the strongest ablation finding
-(Table~\ref{tab:ablation}) and the dominant error category (Table~\ref{tab:errors}).}
+Verifying scientific claims against a corpus of biomedical abstracts requires isolating relevant
+documents, selecting supporting sentences, and judging entailment without fabricating evidence. We
+evaluate a two-stage pipeline on SciFact (5,183 abstracts; 300 official dev claims) that combines
+lexical and dense retrieval, cross-encoder reranking, rationale selection, DeBERTa-v3 NLI
+verification, and claim-level aggregation. On the test split, the full system reaches 57.5 abstract
+label F1 (95\% CI [50.4, 64.4]), 67.6 claim macro-F1, and 61.7 FEVER-style score, outperforming BM25
+with TF-IDF logistic regression (35.7 label F1) and zero-shot NLI (36.8 label F1) at $p < 0.001$
+after Holm correction. Ablations show that replacing rationale selection with full abstracts causes
+the sharpest drop ($-16.9$ label F1, $-43.7$ rationalized F1), followed by zero-shot NLI ($-15.8$
+label F1). Hybrid retrieval improves nDCG@10 over BM25 by 6.4 points but is statistically
+indistinguishable from dense retrieval ($p = 0.352$). In error analysis (152 claim-abstract pairs),
+ranking cutoff is the dominant category (52 errors, 34.2\%), while true retrieval misses occur only
+once (0.7\%).
 \end{abstract}
 
 \section{Introduction}
-\todo{Problem statement and motivation (scientific misinformation, why retrieval plus inference is needed);
-the research questions this project answers, e.g.\ (RQ1) does hybrid retrieval beat BM25 and dense
-retrieval on scientific claims, (RQ2) how much does each pipeline stage contribute, (RQ3) where does the
-system fail; a short list of contributions.}
+Biomedical misinformation spreads rapidly when claims are detached from experimental caveats, sample
+sizes, or conflicting findings. Standalone classifiers struggle on scientific verification because
+they lack grounded passages, whereas retrieval alone cannot judge entailment. This project answers
+three questions on SciFact: (RQ1) does hybrid retrieval with reranking beat BM25 and dense retrieval;
+(RQ2) how much does each pipeline stage contribute under controlled ablations; and (RQ3) where do
+errors concentrate across retrieval, rationale selection, and verification? Our contributions are a
+reproducible two-stage SciFact pipeline, statistical significance testing across baselines and
+ablations, a 152-pair error taxonomy with Fisher exact tests, and an offline-capable Streamlit and
+Docker package.
 
 \section{Related Work}
-\todo{Literature review covering at least 10 papers: fact-verification datasets
-\citep{thorne2018fever,wadden2020scifact,diggelmann2020climatefever,jiang2020hover}; sparse, dense and hybrid
-retrieval \citep{robertson2009bm25,karpukhin2020dpr,reimers2019sbert,xiao2023cpack,cormack2009rrf,thakur2021beir};
-reranking \citep{nogueira2019monobert,nguyen2016msmarco}; NLI and encoders
-\citep{bowman2015snli,williams2018mnli,devlin2019bert,he2023debertav3,wang2020minilm}; SciFact systems
-\citep{wadden2022multivers,pradeep2021vert5erini,li2021paragraphjoint}; evidence aggregation
-\citep{zhou2019gear,liu2020kgat}; robustness and artefacts \citep{schuster2021vitaminc,gururangan2018artifacts}.
-Position this work relative to them.}
+Fact-verification benchmarks have progressed from single-hop claims to multi-hop and domain-specific
+settings, including FEVER \citep{thorne2018fever}, CLIMATE-FEVER \citep{diggelmann2020climatefever},
+HoVer \citep{jiang2020hover}, and SciFact \citep{wadden2020scifact}. Retrieval pipelines pair lexical
+matching such as BM25 \citep{robertson2009bm25} with dense encoders
+\citep{karpukhin2020dpr,reimers2019sbert,xiao2023cpack}, BEIR evaluation \citep{thakur2021beir}, and
+rank-fusion methods \citep{cormack2009rrf}, followed by neural rerankers
+\citep{nogueira2019monobert,nguyen2016msmarco}. Verification relies on pretrained transformers and NLI
+corpora \citep{devlin2019bert,bowman2015snli,williams2018mnli,wang2020minilm,he2023debertav3},
+alongside SciFact-specific architectures
+\citep{li2021paragraphjoint,pradeep2021vert5erini,wadden2022multivers} and graph or multi-evidence
+aggregation \citep{liu2020kgat,zhou2019gear}. Robustness studies further highlight annotation
+artifacts and contrastive shifts \citep{gururangan2018artifacts,schuster2021vitaminc}. We position
+our system as a compact, reproducible pipeline that audits every stage and exposes where tuning
+trades recall for precision.
 
 \section{Methodology}
 \subsection{Dataset and preprocessing}
 \input{tables/data}
-\todo{Describe SciFact \citep{wadden2020scifact}, the use of the official dev split as test (hidden test
-labels), the grouped fit/validation split (claims sharing a cited abstract stay together), text
-normalisation and schema validation (\texttt{src/preprocessing.py}); refer to Table~\ref{tab:data} and to
-\texttt{notebooks/exploration.ipynb}.}
+We use the SciFact corpus (5,183 abstracts, 8.87 sentences per abstract on average)
+\citep{wadden2020scifact} and evaluate on the official dev split (300 claims) as our held-out test
+set because the official test labels are not public. The training set is split into grouped fit
+(647 claims) and validation (162 claims) partitions so claims sharing a cited abstract remain
+together, preventing leakage; Table~\ref{tab:data} summarizes label and rationale counts, with corpus
+checks in \texttt{notebooks/exploration.ipynb}. \texttt{src/preprocessing.py} normalizes text and
+validates claim, corpus, and rationale schemas.
 
 \subsection{Model architecture}
 \begin{figure}[t]
@@ -86,35 +104,59 @@ normalisation and schema validation (\texttt{src/preprocessing.py}); refer to Ta
 \caption{Pipeline of the advanced system (\texttt{src/inference.py}).}
 \label{fig:pipeline}
 \end{figure}
-\todo{Describe each stage of Figure~\ref{fig:pipeline} and the two baselines: Okapi BM25
-\citep{robertson2009bm25}, the BGE-small bi-encoder \citep{xiao2023cpack}, linear and reciprocal-rank
-fusion \citep{cormack2009rrf}, the MS MARCO MiniLM cross-encoder \citep{wang2020minilm,nogueira2019monobert},
-the rationale selector, the DeBERTa-v3 NLI verifier \citep{he2023debertav3}, the decision rule and the
-evidence aggregators (top-1, max, rank-weighted vote), and the offline fallbacks.}
+Figure~\ref{fig:pipeline} illustrates the advanced pipeline implemented in
+\texttt{src/inference.py}. Candidate abstracts are retrieved with Okapi BM25
+\citep{robertson2009bm25} and BGE-small dense embeddings \citep{xiao2023cpack}, fused into 50
+candidates (linear or reciprocal-rank fusion \citep{cormack2009rrf}; linear fusion was selected), and
+reranked with an MS MARCO MiniLM cross-encoder \citep{nguyen2016msmarco,wang2020minilm} whose score
+is interpolated with the first-stage score. A second MiniLM cross-encoder, fine-tuned as a sentence
+classifier, selects rationale sentences, and a fine-tuned DeBERTa-v3 NLI verifier
+\citep{he2023debertav3} scores the claim against them. An abstract is labelled SUPPORT or CONTRADICT
+when the stronger of the two probabilities reaches a threshold and NEI otherwise; verdicts are then
+combined across abstracts (top-1, max, or rank-weighted vote). Both baselines use BM25 and TF-IDF
+sentence selection: baseline 1 verifies with TF-IDF logistic regression, and baseline 2 with the same
+DeBERTa-v3 NLI model without fine-tuning. When a pretrained model cannot be loaded, offline fallbacks
+(LSA dense retrieval \citep{deerwester1990lsa}, TF-IDF sentence scoring, and the TF-IDF verifier) keep
+the pipeline and its tests running without network access.
 
 \subsection{Training procedure and hyper-parameters}
 \input{tables/tuning}
-\todo{Explain how training examples are built (gold rationales, partial rationales, distractor sentences,
-hard NEI negatives), the optimisation set-up (AdamW, warm-up, frozen embeddings, best-epoch selection on
-validation), the staged backbone/learning-rate search (Appendix~\ref{app:training})
-and how every other hyper-parameter was selected on validation only (Table~\ref{tab:tuning}).}
+The rationale selector is trained to classify each sentence of a cited abstract as rationale or not.
+Verifier training pairs combine gold rationales, partial rationales, distractor sentences, and hard
+NEI negatives. Verifier runs use AdamW with warm-up, frozen embeddings where configured, and
+best-epoch validation selection; Appendix~\ref{app:training} reports the staged backbone and
+learning-rate search (Table~\ref{tab:sweep} and Figure~\ref{fig:training}), where
+\texttt{nli-deberta-v3-xsmall} at $\mathrm{lr}=2\times 10^{-5}$ reaches 72.5 validation macro-F1 and
+$72.4\pm 0.2$ across three seeds. All remaining hyper-parameters in Table~\ref{tab:tuning} are tuned
+strictly on validation, including top-1 abstract verification in the final decision rule.
 
 \subsection{Implementation details}
-\todo{Libraries and versions (\texttt{requirements.txt}), hardware, seeds, caching of pair scores,
-configuration files, test suite, Docker image, and how to reproduce the results (\texttt{make all}).}
+Dependencies are pinned in \texttt{requirements.txt} (Python 3.11, PyTorch 2.16), and experiments
+run on an Apple M4 laptop (16~GB) with fixed seeds (42, plus 43 and 44 for the seed study), cached
+pair scores, YAML configs, and 81 automated tests under \texttt{tests/}. Fine-tuning takes 57 minutes
+in total on the laptop GPU (MPS), and these runs are not bit-for-bit deterministic. The trained
+weights (about 370~MB) are kept outside Git, so \texttt{make all} retrains them before regenerating
+every artifact. A CPU-only \texttt{Dockerfile} serves the Streamlit demo on port 8501 and also runs
+with networking disabled.
 
 \section{Experiments}
 \subsection{Experimental setup}
-\todo{Metrics and why: official SciFact abstract-level (label-only, rationalized) and sentence-level
-(selection, selection+label) F1, claim-level accuracy and macro-F1, a FEVER-style strict score, and
-retrieval Recall/Precision@k, nDCG@10 and MRR. Statistical protocol: paired bootstrap over claims
-\citep{koehn2004significance,bergkirkpatrick2012significance,efron1993bootstrap}, exact McNemar
-\citep{mcnemar1947,dietterich1998tests}, Holm correction \citep{holm1979}.}
+We report official SciFact abstract-level (label-only, rationalized) and sentence-level (selection,
+selection+label) F1, claim accuracy and macro-F1, a FEVER-style score, and retrieval Recall@k,
+Precision@k, nDCG@10, and MRR, all scaled by 100. Significance uses paired claim bootstrap (5,000
+resamples) \citep{efron1993bootstrap,koehn2004significance,bergkirkpatrick2012significance}, exact
+McNemar tests \citep{mcnemar1947,dietterich1998tests}, and Holm step-down correction
+\citep{holm1979}.
 
 \subsection{Baseline comparisons}
 \input{tables/main}
 \input{tables/significance}
-\todo{Compare the advanced system against both baselines (Tables~\ref{tab:main} and~\ref{tab:significance}).}
+In Tables~\ref{tab:main} and~\ref{tab:significance}, the full pipeline reaches 57.5 abstract label
+F1, 67.6 claim macro-F1, and 61.7 FEVER-style score on test, beating BM25 + TF-IDF LR (35.7, 42.8,
+31.3; $\Delta=+21.8$ label F1) and BM25 + zero-shot NLI (36.8, 50.6, 48.0; $\Delta=+20.8$ label F1).
+All headline gains remain significant at $p < 0.001$ after Holm correction. On claim labels, McNemar
+counts 109 claims that only the advanced system gets right against 40 for baseline 1, and 81 against
+30 for baseline 2 (both $p < 0.001$).
 
 \subsection{Retrieval}
 \input{tables/retrieval}
@@ -124,11 +166,21 @@ retrieval Recall/Precision@k, nDCG@10 and MRR. Statistical protocol: paired boot
 \caption{Recall@k of the retrievers on test.}
 \label{fig:recall}
 \end{figure}
-\todo{Evaluate retrieval separately from verification (Table~\ref{tab:retrieval}, Figure~\ref{fig:recall}).}
+Table~\ref{tab:retrieval} and Figure~\ref{fig:recall} separate retrieval from verification on the
+188 test claims with gold evidence. Hybrid retrieval improves nDCG@10 over BM25 by +6.4
+($p < 0.001$, 87.0 vs.\ 80.6) but does not significantly beat dense-only BGE-small (+0.6,
+$p = 0.352$, 87.0 vs.\ 86.4). Adding cross-encoder reranking lifts nDCG@10 to 89.4 (+2.4,
+$p = 0.008$) and Recall@1 from 75.7 to 78.5.
 
 \subsection{Ablation studies}
 \input{tables/ablation}
-\todo{Discuss the contribution of each component (Table~\ref{tab:ablation}).}
+Table~\ref{tab:ablation} shows that single-stage swaps have modest effects compared to evidence
+representation and NLI supervision: BM25 ($-3.9$ label F1), dense-only ($-0.2$), removing reranking
+($+0.1$), and zero-shot rationale selection ($-4.3$), none of them significant on label F1 after
+Holm correction. The zero-shot rationale selector does lower sentence selection+label F1 by 7.1
+($p < 0.001$). Replacing selected sentences with the full abstract lowers label F1 by 16.9 and
+rationalized F1 by 43.7, while zero-shot NLI lowers label F1 by 15.8 (both $p < 0.001$,
+Holm-adjusted).
 
 \subsection{Hyper-parameter sensitivity, oracle analyses, variance and efficiency}
 \begin{figure}[t]
@@ -140,8 +192,17 @@ abstracts (right).}
 \end{figure}
 \input{tables/oracle}
 \input{tables/latency}
-\todo{Interpret Figure~\ref{fig:tuning}, the oracle-abstract and gold-rationale results and the seed
-variance (Table~\ref{tab:oracle}), and the latency/model-size trade-off (Table~\ref{tab:latency}).}
+In Figure~\ref{fig:tuning}, validation fusion peaks at linear $\alpha=0.9$ (nDCG@10 91.0), and
+verifying one abstract at threshold 0.3 reaches 63.2 validation label F1, ahead of two, three, or
+five abstracts (54.3, 51.3, 41.8). Because only one abstract is verified, all aggregation settings
+tie on validation (70.6 claim macro-F1), so aggregation has no effect in the final system. Oracle
+abstracts raise label F1 to 71.9 and claim macro-F1 to 71.7 (Table~\ref{tab:oracle}). Given gold
+rationales, the fine-tuned verifier separates SUPPORT from CONTRADICT with 86.6\% accuracy on the 209
+gold pairs (67.0\% 3-way), against 74.6\% for zero-shot NLI and 60.8\% for TF-IDF LR. Three-seed
+variance stays tight ($57.7\pm 1.4$ label F1, $68.0\pm 0.3$ claim macro-F1).
+Table~\ref{tab:latency} shows that reranking dominates latency (1,597.6~ms CPU mean; 578.3~ms MPS
+mean over 30 claims) out of 1,824.8~ms CPU and 715.7~ms MPS totals, for 149.6M parameters (571~MB in
+fp32).
 
 \section{Error Analysis}
 \input{tables/errors}
@@ -160,24 +221,50 @@ variance (Table~\ref{tab:oracle}), and the latency/model-size trade-off (Table~\
 \end{figure}
 \input{tables/error_tags}
 \input{tables/error_examples}
-\todo{At least two pages. (1) Quantitative breakdown of the categorised errors (Table~\ref{tab:errors},
-Figure~\ref{fig:errors}) and which phenomena are associated with misses (Table~\ref{tab:tags}).
-(2) Qualitative analysis of representative examples (Table~\ref{tab:examples};
-more in \texttt{artifacts/error\_analysis.md}). (3) Discussion of failure modes: why each category occurs
-and what would fix it.}
+Across 152 categorized claim-abstract errors spanning 118 claims (Table~\ref{tab:errors},
+Figure~\ref{fig:errors}), \emph{ranking cutoff} is the largest bucket (52 errors, 34.2\%): gold
+abstracts are retrieved but fall below the single verified rank. \emph{spurious nei claim} (25,
+16.4\%), \emph{rationale miss} (20, 13.2\%), \emph{wrong abstract} (16, 10.5\%), and
+\emph{label flip} (15, 9.9\%) account for most remaining errors, followed by \emph{false nei} and
+\emph{incomplete rationale} (9 each, 5.9\%) and \emph{rerank demotion} (5, 3.3\%), whereas true
+\emph{retrieval miss} is only 1 (0.7\%).
+
+Fisher exact tests (Table~\ref{tab:tags}) show \emph{multi abstract} claims have the strongest
+association with misses (90.3\% vs.\ 41.6\%, odds ratio 13.12, $p < 0.001$), followed by
+\emph{low lexical overlap} (56.2\% vs.\ 40.2\%, OR 1.91, $p = 0.026$). Representative cases in
+Table~\ref{tab:examples} (expanded in \texttt{artifacts/\allowbreak error\_analysis.md}) illustrate a polarity
+reversal on transplant TCR diversity (\emph{label flip}, CONTRADICT with probability 0.97), a gold
+sentence that is selected but only announces an analysis of termination without stating the finding
+(\emph{false nei}), a numeric equivalence the selector misses (1/2000 vs.\ 493 per million;
+\emph{rationale miss}), and confident verdicts drawn from topically related but non-evidential
+abstracts (\emph{spurious nei claim}, \emph{wrong abstract}).
+
+These failure modes point to listwise reranker supervision to close the rank-1 cutoff gap,
+multi-evidence aggregation calibrated for multi-abstract claims, and stricter threshold calibration
+for NEI abstention.
 
 \section{Discussion}
-\todo{Insights across experiments; limitations (corpus size, single dataset, abstract-only evidence,
-validation-set size, hardware constraints); ethical considerations (automated fact-checking of medical
-claims, over-trust in model verdicts, dataset biases and annotation artefacts
-\citep{gururangan2018artifacts}).}
+The experiments show that retrieval coverage is rarely the bottleneck on SciFact (Recall@20 of 98.7
+after reranking, one true retrieval miss). The measured gains come from rationale selection and the
+fine-tuned verifier, while ranking the right abstract first is the largest remaining headroom (oracle
+abstracts: 71.9 vs.\ 57.5 label F1). Reranking improves nDCG@10 by 2.4 but changes end-to-end label
+F1 by only 0.1, while taking 88\% of CPU latency. Key limitations include relying on a single dataset
+with abstract-only evidence, using the official dev split as test, a modest validation set (162
+claims), verifying only one abstract per claim, and hardware constraints: training ran on a 16~GB
+laptop that shared memory with an 8~GB Docker VM, which limited the backbone search to the two
+smallest DeBERTa-v3 NLI models. Automated verification of medical claims carries ethical risks:
+over-trusting verdicts or dataset artifacts \citep{gururangan2018artifacts} can amplify errors, so
+outputs require human review.
 
 \section{Conclusion and Future Work}
-\todo{Answer the research questions in a few sentences and list concrete next steps.}
+For RQ1, hybrid retrieval beats BM25 on nDCG@10 but ties dense retrieval, and neither the retriever
+choice nor reranking changes end-to-end label F1 significantly after Holm correction. For RQ2,
+rationale selection and fine-tuned NLI are the decisive stages ($-16.9$ and $-15.8$ label F1 when
+replaced). For RQ3, ranking cutoffs and multi-abstract claims dominate failures. Next steps are
+listwise reranker training, calibrated multi-abstract aggregation, and broader cross-corpus
+evaluation.
 
-% Lists every entry of references.bib until the text cites them; remove once all are cited.
-% (Appendices follow the references and do not count towards the 5-10 page limit.)
-\nocite{*}
+% Appendices follow the references and do not count towards the 5-10 page limit.
 \bibliographystyle{plainnat}
 \bibliography{references}
 
