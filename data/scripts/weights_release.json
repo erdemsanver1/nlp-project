@@ -1,6 +1,6 @@
 {
   "asset": "scifact-weights-v1.tar.gz",
-  "url": null,
+  "url": "https://github.com/erdemsanver1/nlp-project/releases/download/weights-v1/scifact-weights-v1.tar.gz",
   "sha256": "c0e02a9dbb846e8876245a927c34413b3d7077ad7ab29a154da67b8ff9ea2e40",
   "files": [
     "rationale_selector/config.json",
