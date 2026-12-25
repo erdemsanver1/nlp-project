@@ -81,6 +81,14 @@ artifacts and contrastive shifts \citep{gururangan2018artifacts,schuster2021vita
 our system as a compact, reproducible pipeline that audits every stage and exposes where tuning
 trades recall for precision.
 
+Prior work separates two-stage verification pipelines \citep{wadden2020scifact,pradeep2021vert5erini}
+from joint neural readers \citep{li2021paragraphjoint,wadden2022multivers}, yet both remain sensitive
+to evidence granularity and ranking cutoffs. On scientific claims, lexical indices capture exact
+biochemical terms \citep{robertson2009bm25}, dense encoders recover paraphrases
+\citep{karpukhin2020dpr,xiao2023cpack}, and cross-encoders refine top candidates
+\citep{nogueira2019monobert}, though gains depend on whether downstream verification uses
+sentence-level rationales or full abstracts.
+
 \section{Methodology}
 \subsection{Dataset and preprocessing}
 \input{tables/data}
