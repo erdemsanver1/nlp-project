@@ -223,7 +223,15 @@ component; its decision thresholds are re-tuned on validation.
 
 **Error analysis** (`artifacts/error_analysis.{json,csv,md}`, `notebooks/analysis.ipynb`): every
 test error of the advanced system, at the level of claim-abstract pairs, is assigned the first
-pipeline stage that failed and tagged with linguistic phenomena.
+pipeline stage that failed and tagged with linguistic phenomena. Categories are assigned by
+deterministic rules in code (`classify_gold_pair` in `src/error_analysis.py`), not by hand. For
+each gold pair the checks run in this order, and the first failure wins: (1) retrieval: the
+abstract was not verified (never retrieved, demoted by the reranker, or below the verified
+cut-off); (2) label: it was verified but predicted NEI (*false NEI* if a gold rationale sentence
+was selected, otherwise *rationale miss*) or given the opposite label; (3) rationale: the label is
+right but no complete gold rationale set is among the selected sentences. Non-gold abstracts that
+received SUPPORT/CONTRADICT count as *wrong abstract* or, for claims without any evidence,
+*spurious NEI claim*. Phenomenon tags come from regular expressions, also in that module.
 
 <!-- BEGIN:errors -->
 | category | errors | share | definition |
@@ -270,13 +278,16 @@ Total: 152 errors (claim-abstract pairs) involving 118 test claims.
   (F1 63.2 vs 41.8). On test this gives precision 65.6 / recall 51.2. With a single abstract per claim, all aggregation strategies coincide, so
   multi-abstract aggregation does not affect the tuned system.
 - **What the errors say** (152 errors over 118 claims). The largest category is *ranking cutoff*
-  (52, 34.2%): the gold abstract was retrieved but not ranked first (16 of them at rank 2, 23 are
-  second gold abstracts of multi-abstract claims, which are missed 90.3% of the time vs 41.6%;
-  Fisher OR 13.1). Next come spurious verdicts on claims without evidence (25), rationale misses
-  (20), verdicts on a non-evidence abstract (16) and SUPPORT/CONTRADICT flips (15). Pairs whose
-  rationale shares little vocabulary with the claim are missed significantly more often (56.2% vs
-  40.2%, p = 0.026). Negation shows a higher miss rate (56.0% vs 47.8%) but on 25 pairs it is not
-  significant (p = 0.524).
+  (52, 34.2%): the gold abstract was retrieved but not ranked first (16 of them at rank 2; 23 belong
+  to multi-abstract claims). Gold pairs of multi-abstract claims are missed 90.3% of the time vs
+  41.6% (Fisher OR 13.1), but this is mostly by design: with one verified abstract per claim, 21 of
+  the 31 gold pairs of the 10 multi-abstract test claims cannot be verified at all, so the gap
+  reflects the decision rule more than claim difficulty. Next come spurious verdicts on claims
+  without evidence (25), rationale misses (20), verdicts on a non-evidence abstract (16) and
+  SUPPORT/CONTRADICT flips (15). Pairs whose rationale shares little vocabulary with the claim are
+  missed more often (56.2% vs 40.2%, raw p = 0.026), but this does not survive Holm correction over
+  the 10 phenomena tested (adjusted p = 0.24). Negation shows a higher miss rate (56.0% vs 47.8%)
+  but on 25 pairs it is not significant (raw p = 0.524).
 - **Variance and cost.** Three verifier seeds give abstract label F1 57.7 ± 1.4 and claim
   macro-F1 68.0 ± 0.3; the 95% bootstrap interval of the main system is about ±7 points, so the
   300-claim test set cannot resolve differences of 2-3 points. The full pipeline has 149.6 M
