@@ -260,11 +260,15 @@ associated with higher miss rates (56.2\% vs.\ 40.2\%, odds ratio 1.91, uncorrec
 Holm-adjusted $p = 0.24$ across the ten phenomena), whereas negation, hedging, and quantitative cues
 show weaker or non-significant differences.
 
-Qualitatively, representative examples in Table~\ref{tab:examples} and
-\texttt{artifacts/\allowbreak error\_analysis.md} show how polarity reversals, partial rationale
-coverage, and unverified abstracts interact. Fixing these patterns requires better listwise ranking
-supervision and multi-evidence aggregation, rather than treating retrieval recall as the main
-bottleneck.
+Claims 1335 and 1336 (cord blood, TCR diversity) illustrate polarity failure (see also
+Table~\ref{tab:examples}): one claim states that diversity remains high while the other states that
+it decreases, yet the model flips the verdict in both cases. On 1/2000 PrP, the evidence reports 493
+per million (roughly the same prevalence), but the selector scores the sentence at 0.161 below the
+0.2 threshold and drops it, hiding numerical equivalence from the verifier. On claim 593, the claim
+asserts a 10\% reduction while the evidence states no change, yet the dataset gold label is
+SUPPORT, showing that some apparent errors stem from annotation or label noise rather than modeling
+alone. Fixing these failure modes requires better listwise ranking supervision and multi-evidence
+aggregation.
 
 \section{Discussion}
 The experiments show that retrieval coverage is rarely the bottleneck on SciFact (Recall@20 of 98.7
