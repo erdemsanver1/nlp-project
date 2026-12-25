@@ -46,7 +46,7 @@ A GPU is optional: CUDA or Apple-silicon MPS are used automatically when present
 **Setup:**
 
 ```bash
-git clone <your-repo>
+git clone https://github.com/erdemsanver1/nlp-project.git
 cd nlp-project
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt          # runtime: pipeline + demo
@@ -55,7 +55,8 @@ make data                                # download SciFact (checksum-verified) 
 make weights                             # fine-tuned weights from the GitHub release (SHA-256 verified)
 ```
 
-`make weights` installs `verifier/`, `rationale_selector/` and `tfidf_verifier.joblib` into
+`make weights` installs `verifier/`, `rationale_selector/` and `tfidf_verifier.joblib` from the
+[weights-v1 release](https://github.com/erdemsanver1/nlp-project/releases/tag/weights-v1) into
 `artifacts/models/` instead of retraining them; if the download or checksum fails it leaves
 the directory untouched and the pipeline uses the pretrained zero-shot fallbacks.
 
