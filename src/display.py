@@ -157,6 +157,14 @@ def pipeline_summary(info: dict[str, dict[str, object]], models_dir: Path) -> st
     )
 
 
+def subset_fallback(stats_path: Path) -> bool:
+    """Whether the processed data came from the ``data/sample`` subset (SciFact download failed)."""
+    try:
+        return bool(json.loads(stats_path.read_text(encoding="utf-8")).get("subset_fallback"))
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return False
+
+
 def headline_metrics(metrics_path: Path) -> dict[str, float]:
     """Test-set headline metrics of the advanced system from ``metrics.json`` (empty if absent)."""
     if not metrics_path.exists():

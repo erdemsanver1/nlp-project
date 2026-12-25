@@ -106,9 +106,22 @@ def test_app_hides_test_scores_when_fallbacks_are_loaded(
     at = _app(app_config, monkeypatch)
     assert not at.exception
     assert not any(m.label == "Abstract label F1" for m in at.sidebar.metric)
-    assert any("not loaded here" in i.value for i in at.sidebar.info)
+    assert any("does not use" in i.value for i in at.sidebar.info)
     about = " ".join(m.value for m in at.tabs[2].markdown)
     assert "fine-tuned" not in about and "TF-IDF verifier" in about
+
+
+def test_app_warns_about_the_sample_corpus(
+    app_config: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    processed = Path(yaml.safe_load(app_config.read_text())["paths"]["processed_dir"])
+    (processed / "stats.json").write_text(json.dumps({"subset_fallback": True}))
+    at = _app(app_config, monkeypatch)
+    assert not at.exception
+    assert any("data/sample" in w.value and "(4 abstracts" in w.value for w in at.warning)
+    assert any("over 4 scientific abstracts" in c.value for c in at.caption)
+    assert "limited to 4 biomedical abstracts" in " ".join(m.value for m in at.tabs[2].markdown)
+    assert not any("5,183" in c.value for c in at.caption)
 
 
 def test_pipeline_summary_names_the_loaded_models() -> None:

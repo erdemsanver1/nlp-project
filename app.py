@@ -1,4 +1,4 @@
-"""Streamlit demo: verify a scientific claim against the 5,183 SciFact abstracts.
+"""Streamlit demo: verify a scientific claim against the SciFact abstracts.
 
 Run with ``streamlit run app.py``. Set ``FV_CONFIG`` to use another config file.
 """
@@ -24,6 +24,7 @@ from src.display import (
     pipeline_summary,
     probability_rows,
     score_rows,
+    subset_fallback,
     verdict_badge,
 )
 from src.inference import (
@@ -61,7 +62,7 @@ def load_system(
 
 
 def render_sidebar(
-    cfg: ExperimentConfig, pipeline: FactVerificationPipeline, load_seconds: float
+    cfg: ExperimentConfig, pipeline: FactVerificationPipeline, load_seconds: float, subset: bool
 ) -> None:
     """System card: components, sizes, fallbacks and held-out test metrics."""
     st.sidebar.header("System")
@@ -83,13 +84,16 @@ def render_sidebar(
     c1.metric("Parameters", f"{total_params / 1e6:.0f} M")
     c2.metric("Weights (fp32)", f"{total_mb:.0f} MB")
     st.sidebar.caption(f"Device: {resolve_device(cfg.device)} - loaded in {load_seconds:.1f} s")
-    if any(i["fallback"] for i in info.values()):
+    fallback = any(i["fallback"] for i in info.values())
+    if fallback:
         st.sidebar.warning(
             "Some components run on offline fallbacks (see table); accuracy will be lower."
         )
+    if fallback or subset:
         st.sidebar.info(
             "The held-out test scores in the README were measured with the fine-tuned "
-            "models, which are not loaded here, so they do not describe this session."
+            "models on the full SciFact corpus, which this session does not use, so they do "
+            "not describe it."
         )
         return
     metrics = headline_metrics(cfg.paths.artifacts_dir / "metrics.json")
@@ -215,34 +219,44 @@ def batch_tab(pipeline: FactVerificationPipeline) -> None:
     st.download_button("Download results (CSV)", export, "verdicts.csv", "text/csv")
 
 
-def about_tab(cfg: ExperimentConfig, pipeline: FactVerificationPipeline) -> None:
+def about_tab(cfg: ExperimentConfig, pipeline: FactVerificationPipeline, n_docs: int) -> None:
     """Short description of the pipeline as loaded in this session."""
     st.markdown(
         pipeline_summary(pipeline.describe(), cfg.paths.models_dir) + "\n\n"
         "**Labels.** *Supported* and *Refuted* need explicit evidence in the corpus; otherwise "
-        "the system answers *Not enough info*. The corpus is limited to 5,183 biomedical "
-        "abstracts, so claims outside it are expected to be NEI. This is a research prototype, "
-        "not medical advice."
+        "the system answers *Not enough info*. The corpus is limited to "
+        f"{n_docs:,} biomedical abstracts, so claims outside it are expected to be NEI. "
+        "This is a research prototype, not medical advice."
     )
 
 
 def main() -> None:
     """Page layout."""
     st.title("SciFact Claim Verifier")
-    st.caption("Evidence retrieval + natural-language inference over 5,183 scientific abstracts.")
     try:
         cfg, data, pipeline, load_seconds = load_system(CONFIG_PATH)
     except FileNotFoundError as exc:
         st.error(f"{exc}\n\nPrepare the data and models with `make data` and `make train`.")
         st.stop()
-    render_sidebar(cfg, pipeline, load_seconds)
+    n_docs = len(data.corpus)
+    st.caption(
+        f"Evidence retrieval + natural-language inference over {n_docs:,} scientific abstracts."
+    )
+    subset = subset_fallback(cfg.paths.processed_dir / "stats.json")
+    if subset:
+        st.warning(
+            f"The SciFact download failed, so this demo uses the small offline sample in "
+            f"`data/sample` ({n_docs:,} abstracts instead of the full corpus). Most claims "
+            "will find no evidence; run `make data` with network access for the full corpus."
+        )
+    render_sidebar(cfg, pipeline, load_seconds, subset)
     single, batch, about = st.tabs(["Verify a claim", "Batch file", "About"])
     with single:
         single_claim_tab(pipeline, data)
     with batch:
         batch_tab(pipeline)
     with about:
-        about_tab(cfg, pipeline)
+        about_tab(cfg, pipeline, n_docs)
 
 
 main()
